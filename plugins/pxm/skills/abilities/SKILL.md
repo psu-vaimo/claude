@@ -293,7 +293,8 @@ measurement at `[S]`.)
 completely different route, and its `~hosts` tag removed as a consequence. **`~hosts` now owns no ability
 outright**; decide it against the next marketplace or platform client, or fold it into `~sources`.
 
-The Tana supertag / paste-back question remains deferred on purpose. Stable IDs make it mechanical whenever
+The NOTES write-back question (abilities as Ord `+type` nodes in `psu-vaimo/NOTES`, through `pen`) remains
+deferred on purpose. Stable IDs make it mechanical whenever
 it happens, and no analysis work depends on it. Do not start it unprompted.
 
 ## Related

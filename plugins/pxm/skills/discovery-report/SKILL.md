@@ -149,7 +149,8 @@ wanted, use the `anthropic-skills:docx` skill and start from the client's copy o
 Vaimo styling, header and footer survive; do not rebuild the document from scratch.
 
 The v2.2 source document lives at `/Users/pontus/Downloads/Discovery Report Template v2.2.docx`.
-There is no v3.0 `.docx` yet — the structure lives in `references/sections.md` and in the Tana outline.
+There is no v3.0 `.docx` yet — the structure lives in `references/sections.md`, and outline notes go to the NOTES repo
+(`psu-vaimo/NOTES`) through the `pen` skill.
 
 ## Related
 
