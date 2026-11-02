@@ -46,12 +46,12 @@ The `ord` skill has the full rules, and https://ordlang.org the full syntax. The
 - A field is `key:: value` on its own line, or `[key:: value]` in brackets on a node line. A line with `::` outside brackets and quotes is a field line, so put `::` in prose in backticks. Notes and prose are added as child lines. Use fields for data points, attributes you filter or compare on, references, and structured information repeated on several nodes.
 - Change only the lines the edit needs. In `str_replace`, include the leading tabs in both strings, and indent new lines like their siblings. Prefer `edit_section` or `move_node`, which indent for you.
 - Adding to a node: `edit_section` with `mode:"append"` and unindented `content` puts the lines last under it, at the right depth, even when the node has no children yet.
-- To add something for today in a workspace with a journal, address the day node by its id, e.g. `heading:"^journal-2026-10-22"`. If it doesn't exist yet, add it in date order: with `journal:: month` (as in NOTES) under its ISO week (`^journal-2026-W43`) in `journal-2026-10.txt`, otherwise under its month (`^journal-2026-10`) in `journal-2026.txt`. Label the day `Weekday, Dth`, e.g. `Thursday, 22nd ^journal-2026-10-22`. Create the week, month or file if missing. The `ord` skill's recipes have the details.
+- To add something for today in a workspace with a journal, find the day node by its id with `search_md("^journal-2026-10-22")` and address it, e.g. `heading:"^journal-2026-10-22"`. If it doesn't exist yet, find its week (`^journal-2026-W43`) or month (`^journal-2026-10`) node the same way and add the day there in date order, labelled like the day nodes around it. If that is missing too, create the file as the workspace's `journal::` setting says (`file::` week, month or year, `folder::`), named like the existing journal files. The `ord` skill's recipes have the details.
 - Commit results warn, without blocking, when an edit introduces mixed tabs and spaces, a line more than one level deeper than its parent, or a `note::`/`[note:: …]` field. Fix it in a follow-up commit.
 
 ## Repo conventions
 
-- Each repo describes itself in its root index (`INDEX.txt`, `INDEX.ord` or `INDEX.md`), often with a folder index per folder. Whenever you add, move or delete a file, update the index that lists it in the same commit. Do this without asking the user; it is part of the edit. Write the entry in the index's own format.
+- A repo may describe itself in a root index (`INDEX.txt`, `INDEX.ord` or `INDEX.md`), often with a folder index per folder. When it has one, update the index that lists a file whenever you add, move or delete that file, in the same commit. Do this without asking the user; it is part of the edit. Write the entry in the index's own format.
 - If a commit result ends with a note that no index was updated, update it right away in a follow-up commit.
 - `create_repo` makes a new private repo seeded with `INDEX.txt`. Its `overview` is written in Ord and placed under a root node named after the repo, so write it unindented, as the landing page: what's here and where to go.
 
@@ -59,24 +59,23 @@ The `ord` skill has the full rules, and https://ordlang.org the full syntax. The
 
 All note taking goes through this skill, into `psu-vaimo/NOTES`, in Ord. That covers meeting notes, decisions, tasks, open questions, contacts, project facts, daily plans and captures. Never write notes anywhere else: not a project repo, local files or memory. If the pen connector isn't available, use the git fallback below.
 
-Start with `overview(repo:"NOTES")` and read the project file or journal file before adding to it.
+**Find things by what they are, never by file name.** The user moves nodes between files and folders freely, so no skill assumes a file name, folder or file-per-anything layout. Find a node with `search_md`, which returns the path and line, then `read_md` that file and edit by the node's `^id` or text:
 
-**Layout.** Flat, everything at the root, no subfolders:
+- **By type:** `+project`, `+task`, `+meeting`, `+issue`, `+note`. `Ord.workspace` defines the types, their fields and the journal settings.
+- **By field value:** `key:: ACMEPIM`, `status:: active`, `date:: 2026-10-23` (matches both the field line and the inline `[date:: 2026-10-23]`).
+- **By tag:** `#ACME` for everything about a project.
+- **By id:** `^journal-2026-10-22` for a day, `^journal-2026-W43` for a week, `^stash` for the stash, `^issue-mapping` for the user's rules that route recurring tasks and meetings to Jira issues, `^internal-tickets` for the internal tickets for work that isn't for a client and isn't in the mapping.
 
-- `Ord.workspace`: types `+project`, `+task`, `+issue`, `+meeting`, and `journal:: month`.
-- `INDEX.txt`: the map. Add a line when you add a file.
-- `Issue_mapping.txt`: the user's rules that route recurring tasks and meetings to Jira issues. The worklog skill reads it.
-- `Internal_tickets.txt`: the internal tickets for work that isn't for a client and isn't in the mapping. The worklog and jira skills read it.
-- One file per project, named by project code, e.g. `ACME.txt`. Project codes, clients, Jira keys and people are only in these files. Look them up there, the skills only use placeholders.
-- The journal: `journal-YYYY-MM.txt`, day nodes under ISO weeks, labelled `Monday, 26th ^journal-2026-10-26`.
-- `stash.txt`: paused work, see "Stash" below.
+If a search finds nothing, the node doesn't exist yet: say so, and create it only when the work needs it. Read a node before adding to it. Project codes, clients, Jira keys and people are only in NOTES; look them up there, the skills only use placeholders.
 
-**Project file.** The root node is the project, with its facts as fields, then sections created as needed:
+**New nodes** go under the node they belong to: project things under the project's `+project` node, day-bound things under the day node. A node with no obvious parent, such as a new project, goes next to existing nodes of the same type. Only when there are none, create a file named after it and say where.
+
+**Project node.** A `+project` node carries the project's facts as fields, then sections created as needed:
 
 ```
 ACME +project
 	key:: ACMEPIM
-	planned:: 600
+	planned:: 10h per week
 	status:: active
 	notify:: #proj-acme
 	client:: Acme AB
@@ -93,16 +92,16 @@ ACME +project
 	Contacts
 ```
 
-- `key` is the Jira project key, `planned` the Tempo Planning minutes per week (a number), `status` is `active`, `paused` or `closed`, `manager` the project manager on the user's side, `notify` the Slack user (`@name`) or channel (`#channel`) to tell when an issue runs out of estimate.
+- `key` is the Jira project key, `planned` the planned time as an amount and a period (`2h per day`, `10h per week` or `20h total`; never a bare number), `start` and `end` the dates the plan applies (optional, inclusive), `status` is `active`, `paused` or `closed`, `manager` the project manager on the user's side, `notify` the Slack user (`@name`) or channel (`#channel`) to tell when an issue runs out of estimate.
 - When a fact changes, edit the field. Git keeps the old value.
-- If a fact another skill needs is missing, ask the user, then write it here.
+- If a fact another skill needs is missing, ask the user, then write it on the project node.
 
 **Where things go.**
 
-- Anything about one project goes in its project file, under the matching section: meeting notes, decisions, tasks, questions, contacts, facts.
+- Anything about one project goes under its `+project` node, in the matching section: meeting notes, decisions, tasks, questions, contacts, facts.
 - Day-bound things go under the day node in the journal: the daily plan, the day's meetings, captures, and tasks with no clear project (`[ ] Reply to Anna: invoice [due:: 2026-10-23] +task`).
 - A task is `[ ] label #ACME +task` with `[due:: …]`. Complete it with `[x]`.
-- Every typed node (`+task`, `+meeting`, `+issue`, …) whose type has a `project` field gets the project tag, `#ACME`, wherever it sits, in the project file too. Leave it off only when there is no clear project.
+- Every typed node (`+task`, `+meeting`, `+issue`, …) whose type has a `project` field gets the project tag, `#ACME`, wherever it sits, under the project node too. Leave it off only when there is no clear project.
 - Prefer shortforms to fields: `#ACME` not `[project:: ACME]`, `@anna` not `owner:: anna`. See the `ord` skill's "Shortforms over fields".
 - To point at a task or meeting from the journal, link it by label, `[[Send mapping draft to Anna]]`, instead of copying it.
 - Don't add `^id` to new nodes. Add one only when necessary, e.g. a link target whose label isn't unique. Journal nodes always get their `^journal-…` ID.
@@ -110,19 +109,19 @@ ACME +project
 
 ## Stash
 
-Work that is interrupted, paused or has to continue another time goes to `stash.txt` in NOTES, so a later session can pick it up.
+Work that is interrupted, paused or has to continue another time goes to the stash in NOTES, so a later session can pick it up.
 
 - When a session stops before the work is done, suggest stashing it. The user can also ask, e.g. "stash this".
-- `stash.txt` has one root node, `Stash ^stash`. Add each item with `edit_section` append on `heading:"^stash"`, as one node `YYYY-MM-DD topic`, plus the project tag (`#ACME`) when the project is clear. Children say where it stopped, what is done, the open questions and the next step, enough for a session with no other context.
+- The stash is the node `Stash ^stash`, wherever it sits; find its file with `search_md("^stash")`. Add each item with `edit_section` append on `heading:"^stash"`, as one node `YYYY-MM-DD topic`, plus the project tag (`#ACME`) when the project is clear. Children say where it stopped, what is done, the open questions and the next step, enough for a session with no other context.
 - Lifting an item: when the work is picked up, delete its node if it is finished in that session, otherwise move it where it belongs with `move_node`, e.g. to the project's Tasks or today's day node. A lifted item never stays in the stash.
 - Commit messages: `stash: <topic>` and `stash: lift <topic>`.
 
 ## Git fallback
 
-When the pen connector isn't connected, work on a git clone of `psu-vaimo/NOTES` instead. Say so in one line, then follow every other rule in this skill: Ord, the layout, index updates, one commit per change, the commit message style.
+When the pen connector isn't connected, work on a git clone of `psu-vaimo/NOTES` instead. Say so in one line, then follow every other rule in this skill: Ord, finding by type, field and id, index updates, one commit per change, the commit message style.
 
 - Use an existing clone if the session has one, otherwise `git clone https://github.com/psu-vaimo/NOTES`. Pull before editing.
-- `overview` is `INDEX.txt` plus `git ls-files`. `read_md` is reading the file, `search_md` is `grep -rn`, `history` is `git log`.
+- `overview` is the root index, if any, plus `git ls-files`. `read_md` is reading the file, `search_md` is `grep -rn`, `history` is `git log`.
 - Edit only the lines the change needs, with tabs for indentation, as `str_replace` would. Check that no line mixes tabs and spaces or sits more than one level deeper than its parent.
 - Commit all edits of one change in one commit, then push. Push to the branch the session assigns, otherwise to `main`. If the push is rejected, pull with rebase and push again.
 - If git can't reach the repo either, show the Ord lines that would have been written and stop.
@@ -130,7 +129,7 @@ When the pen connector isn't connected, work on a git clone of `psu-vaimo/NOTES`
 ## Interpreting requests
 
 - "stash this" means add the current work to the stash, see "Stash".
-- "pen X", "note X" or "take a note" means write X to NOTES, in the project file when the project is clear, otherwise under today's day node.
+- "pen X", "note X" or "take a note" means write X to NOTES, under the project's `+project` node when the project is clear, otherwise under today's day node.
 - "pen X to file" means append to that file unless the user asks to replace it. In Ord, "add X under Y" means `edit_section` append on node Y, and "move X to Y" means `move_node` with `under:"Y"`.
 - If the target file or wording is unclear, make a sensible choice and say what you did, or ask if it matters.
 

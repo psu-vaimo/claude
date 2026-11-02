@@ -1,6 +1,6 @@
 ---
 name: jira
-description: Manage the user's Jira issues and time logging through the mcp-atlassian connector. Find the user's open work across ongoing projects, flag issues that need updating, add comments and worklogs, change statuses and check time against Tempo Planning. Use this whenever the user asks "what are my Jira tasks", "what's open on project X", "log 1h on X", "comment on the ticket", "move it to in progress", "what needs updating", "how much time is left on project Y this week", or runs the start or end of day routine, even if Jira isn't named. For rebuilding and logging a whole day's time from chats, calendar and Slack, use the worklog skill, which follows the rules here.
+description: Manage the user's Jira issues and time logging through the mcp-atlassian connector. Find the user's open work across ongoing projects, flag issues that need updating, add comments and worklogs, change statuses and check time against the planned time on the project in NOTES. Use this whenever the user asks "what are my Jira tasks", "what's open on project X", "log 1h on X", "comment on the ticket", "move it to in progress", "what needs updating", "how much time is left on project Y this week", or runs the start or end of day routine, even if Jira isn't named. For rebuilding and logging a whole day's time from chats, calendar and Slack, use the worklog skill, which follows the rules here.
 ---
 
 # Jira
@@ -18,7 +18,7 @@ These come from the user and hold in every action:
 1. **Epics are context, not tasks.** Exclude `issuetype = Epic` from task lists. Use an issue's epic only to explain what it belongs to.
 2. **The user's tasks are assigned to them or unassigned.** Search both, within their ongoing projects only.
 3. **Only issues with remaining estimate are workable.** An issue with no remaining estimate (empty or 0) is not something to work or log on. Flag it instead of logging. Internal tickets (INTERNAL*) are the exception: they usually have no estimate and no weekly plan.
-4. **Tempo Planning caps each project per week.** The user is planned a set number of minutes per project per week. Don't propose logging that pushes a project over its plan without saying so.
+4. **The planned time in NOTES caps each project.** Each project's plan is on its `+project` node in NOTES (see "Planned time"). Don't propose logging that pushes a project over its plan without saying so.
 5. **Logging time on a New or To-do issue moves it forward.** After logging, if status is New, transition to To-do, then In progress. If To-do, transition to In progress. Read the available transitions with `jira_get_transitions` each time, since names differ between projects.
 6. **Confirm before writing.** Show what will be logged, commented or transitioned, then wait for "yes", "log it" or similar. Batch confirmations: one table, one go-ahead.
 
@@ -26,8 +26,8 @@ These come from the user and hold in every action:
 
 The user keeps these in their NOTES repo. Read them through the pen skill before searching Jira (layout in pen's "Notes in NOTES"):
 
-- **Ongoing projects:** the `+project` nodes with `status:: active`, one file per project. Take `key` (Jira project key) from each.
-- **Common tickets:** `Issue_mapping.txt` routes recurring tasks and meetings to issues. Other internal work goes to the internal tickets listed in `Internal_tickets.txt`.
+- **Ongoing projects:** the `+project` nodes with `status:: active`, wherever they sit. Take `key` (Jira project key) from each.
+- **Common tickets:** the node `^issue-mapping` routes recurring tasks and meetings to issues. Other internal work goes to the internal tickets listed under `^internal-tickets`.
 
 If a project has no `key` in NOTES, ask once, then have pen write it there. Don't keep projects, clients, Jira keys or ticket numbers inside this skill. They live in NOTES.
 
@@ -61,25 +61,31 @@ List each with one line saying what update seems needed. Ask before changing any
 
 ## Log time
 
-1. **Pick the ticket.** Client work goes to that client's ticket, never its Project Management ticket, which the user can't log on. Recurring work follows `Issue_mapping.txt`, other internal work `Internal_tickets.txt`, both in NOTES. If unsure, ask.
+1. **Pick the ticket.** Client work goes to that client's ticket, never its Project Management ticket, which the user can't log on. Recurring work follows `^issue-mapping`, other internal work `^internal-tickets`, both in NOTES. If unsure, ask.
 2. **Check the issue.** Remaining estimate must be above zero. If the time to log exceeds it, say so and ask whether to log anyway or pick another issue.
-3. **Check the week's plan.** Sum the user's worklogs for that project this week:
-   `project = KEY AND worklogAuthor = currentUser() AND worklogDate >= startOfWeek()`, then `jira_get_worklog` per issue, keeping only the user's entries from this week. Compare with the planned minutes for the project from Tempo Planning (see below). Show "logged / planned this week" for the project.
+3. **Check the plan.** Sum the user's worklogs on the project over the plan's period (see "Planned time"), e.g. for a weekly plan
+   `project = KEY AND worklogAuthor = currentUser() AND worklogDate >= startOfWeek()`, then `jira_get_worklog` per issue, keeping only the user's entries inside the period. Show "logged / planned" with the period, e.g. "1h 30m / 2h today".
 4. **Show and confirm.** One row per worklog: key, time, start, comment, then the status change it will trigger under rule 5.
 5. **Write.** `jira_add_worklog` with `time_spent` in Jira format (`1h 30m`), `started` as local time with offset (get it from `user_time_v0`, e.g. `2026-10-22T09:00:00.000+0200`), and the comment. Avoid underscores in comments, the connector mangles them. Then apply rule 5 transitions.
 6. **Report** what was written in a short table. The connector can't edit or delete worklogs, so tell the user which entry to fix by hand if a number was wrong.
 
 Round each ticket's total for the day up to the next 15 minutes, and never log less than 30 minutes on a ticket. Time logging and administration have no ticket of their own, they are baked into the tickets the day's work went to.
 
-## Tempo Planning
+## Planned time
 
-The planned minutes per project per week live in Tempo Planning (resource planning view), which mcp-atlassian can't read. In order:
+The plan for each project is on its `+project` node in NOTES, read through pen. Tempo Planning is never reachable, so don't look for it or ask for it there. Find the node whose `key::` is the Jira project key (pen's `search_md` for `+project`) and read:
 
-1. Use planned numbers the user gave earlier in the conversation.
-2. Use the `planned::` field (minutes per week) on the project in NOTES, read through pen.
-3. Otherwise ask for the planned hours for the projects in question, and have pen write them to `planned::` in NOTES.
+- `planned::`: an amount in `h` and/or `m`, then a period:
+  - `2h per day`: each working day (Monday to Friday).
+  - `10h per week`: each ISO week.
+  - `20h total`: the whole project, from `start` to `end`.
+- `start::`, `end::` (optional, `YYYY-MM-DD`, both inclusive): when the plan applies. Without `start` the plan has always applied. Without `end` it has no end date.
 
-Never invent a plan. If it's unknown, show "plan ?" and still log once the user confirms.
+The room left on a date is the planned amount minus what the user has logged on the project in that period: that day for `per day`, that ISO week for `per week`, and from `start` (or ever) up to the date for `total` (`project = KEY AND worklogAuthor = currentUser() AND worklogDate >= "START"`). A date before `start` or after `end` has no room: flag the time as "outside plan dates".
+
+- A bare number such as `planned:: 120` has no unit or period. Don't guess. Ask once what it means, use the answer, and have pen rewrite the field in the form above.
+- If the user gives a different plan in the conversation, use it for this run and offer to have pen update `planned::`.
+- If the project has no `planned::`, or NOTES can't be reached, show "plan ?" and still log once the user confirms. Never invent a plan.
 
 ## Estimate run out
 

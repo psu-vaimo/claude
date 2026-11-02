@@ -23,7 +23,7 @@ How work is organised across all of the user's projects. Follow it unless the us
 Notes are important. They are the memory of every project and the source for status, time logging and planning.
 
 - **Who writes:** the **/pen** skill, always. Hand every note to it, never write notes another way (no files in the project repo). When the pen connector is missing, pen's git fallback commits to NOTES.
-- **Where:** the shared repo https://github.com/psu-vaimo/NOTES, one file per project named by project code (e.g. `ACME.txt`), plus a monthly journal for day-bound items.
+- **Where:** the shared repo https://github.com/psu-vaimo/NOTES: under the project's `+project` node, or under the journal's day node for day-bound items. pen finds both by type, field and id, never by file name.
 - **Format:** Ord (https://ordlang.org). pen follows the **/ord** skill for syntax.
 - **Read before writing.** pen adds to the project's existing file instead of creating a new one.
 
@@ -31,11 +31,11 @@ What goes in notes: meeting notes, decisions, todos, open questions, client cont
 
 ### Project facts
 
-Each project has its facts as fields on the project node at the top of its NOTES file, never in the project repo:
+Each project has its facts as fields on its `+project` node in NOTES, never in the project repo:
 
 - `key`: Jira project key
-- `planned`: Tempo Planning minutes per week
-- `start`, `end`: dates
+- `planned`: planned time, `2h per day`, `10h per week` or `20h total`. This is the only plan: Tempo Planning is never reachable
+- `start`, `end`: dates the plan applies (optional, inclusive)
 - `manager`: the project manager on the user's side
 - `client`, `status`, and contacts under a Contacts section
 

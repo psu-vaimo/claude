@@ -26,7 +26,7 @@ Run these and keep only what concerns today or needs action:
 - **Mail:** Gmail threads in the inbox from the last working day (since Friday on a Monday) where someone is waiting on the user: direct questions, requests, unanswered threads addressed to them. Skip newsletters, notifications and CC-only threads. Open each thread and skip it when the latest message is from the user, or the user has replied (including from Sent) after the message that asked them. Only keep a thread if someone wrote again after the user's reply and is waiting on them.
 - **Slack:** mentions and DMs since the last working day that the user hasn't answered (search `to:me`, `@mentions`, then check the thread for a later reply from the user).
 - **NOTES tasks:** every task not done (`[ ]` or `[-]` with `+task`) across NOTES, from `search_md("+task")` through pen, and anything on today's day node already (`^journal-YYYY-MM-DD`).
-- **Stash:** every item under `^stash` in `stash.txt` (pen's "Stash").
+- **Stash:** every item under `^stash` (pen's "Stash").
 
 Never quote message contents at length. A short reference ("Anna, client X, data import question") is enough.
 
@@ -50,8 +50,8 @@ Never quote message contents at length. A short reference ("Anna, client X, data
 ### 3. Propose and confirm
 
 Propose in one list:
-- a task per mail or Slack item still needing a reply (never for a thread the user already answered, and not when an open reply task for it already exists), `[ ] Reply to [who]: [topic] #ACME [due:: today's date] +task`, in the project file's Tasks with the project tag when the project is clear, otherwise under today's day node without it
-- today's meetings as one line each under today's day node, `09:00 ACME weekly sync`. Meeting notes go in the project file later, through pen.
+- a task per mail or Slack item still needing a reply (never for a thread the user already answered, and not when an open reply task for it already exists), `[ ] Reply to [who]: [topic] #ACME [due:: today's date] +task`, under the `+project` node's Tasks with the project tag when the project is clear, otherwise under today's day node without it
+- today's meetings as one line each under today's day node, `09:00 ACME weekly sync`. Meeting notes go under the project node later, through pen.
 - which stash items to lift today. Lifting follows pen's "Stash": move the item to today's day node or its project, or delete it once done.
 
 Ask "add these?" and let the user drop items. Then write them through pen in one commit and report what was added.
@@ -60,7 +60,7 @@ Ask "add these?" and let the user drop items. Then write them through pen in one
 
 ### 1. Time
 
-Run the worklog skill for today. It rebuilds the day, checks remaining estimate and the week's Tempo plan, logs after the user's "log it" and moves New or To-do issues to In progress.
+Run the worklog skill for today. It rebuilds the day, checks remaining estimate and the project's planned time in NOTES, logs after the user's "log it" and moves New or To-do issues to In progress.
 
 ### 2. Jira status
 
@@ -74,7 +74,7 @@ From the issues the user touched today, propose the remaining status changes (In
 
 ### 4. Plan tomorrow
 
-- Collect tomorrow's meetings, open NOTES tasks due tomorrow or still open from today, and workable Jira issues with the most urgency (due date, client waiting, week's plan not yet used).
+- Collect tomorrow's meetings, open NOTES tasks due tomorrow or still open from today, and workable Jira issues with the most urgency (due date, client waiting, planned time in NOTES not yet used).
 - Propose a short plan: meetings, then up to five priorities. Keep it realistic against free time in the calendar.
 - After the user's go-ahead, have pen write it under tomorrow's day node (`^journal-YYYY-MM-DD`, created if missing) as a "Plan" node with the priorities as children, linking existing tasks by label (`[[label]]`) instead of duplicating them. Don't add IDs to the plan or its children.
 
