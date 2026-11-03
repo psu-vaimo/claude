@@ -1,6 +1,6 @@
 ---
 name: pen
-description: Read and edit Ord and markdown text files in GitHub repositories through the pen MCP server, and the only way to take notes. All notes go to the NOTES repo (psu-vaimo/NOTES) in Ord. Use when the user says "pen" (e.g. "pen a note", "pen this to X"), asks to take, write, update, or read notes, says "stash this" or asks what is stashed, meeting notes, decisions, todos, project facts or a daily plan, asks to write or read docs in a GitHub repo, or refers to a repo served by pen. Other skills (proj, daily, worklog, jira) hand all note reading and writing to this skill.
+description: Read and edit Ord and markdown text files in GitHub repositories through the pen MCP server, and the only way to take, find and change notes. All notes go to the NOTES repo (psu-vaimo/NOTES) in Ord. Use when the user says "pen" (e.g. "pen a note", "pen this to X"), "note that…", "jot down…", "add a task…", "TODO:", asks to take, write, update, or read notes, says "stash this" or asks what is stashed, asks "what do I know about X", "what did we decide about…", "what's open for ACME", "what's on my plate", "mark X done", wants meeting notes written or a meeting prepped, decisions, todos, project facts or a daily plan, asks to write or read docs in a GitHub repo, or refers to a repo served by pen. Other skills (proj, daily, worklog, jira) hand all note reading and writing to this skill.
 ---
 
 # pen
@@ -99,11 +99,73 @@ ACME +project
 - Anything about one project goes under its `+project` node, in the matching section: meeting notes, decisions, tasks, questions, contacts, facts.
 - Day-bound things go under the day node in the journal: the daily plan, the day's meetings, captures, and tasks with no clear project (`[ ] Reply to Anna: invoice [due:: 2026-10-23] +task`).
 - A task is `[ ] label #ACME +task` with `[due:: …]`. Complete it with `[x]`.
-- Every typed node (`+task`, `+meeting`, `+issue`, …) whose type has a `project` field gets the project tag, `#ACME`, wherever it sits, under the project node too. Leave it off only when there is no clear project.
+- Every typed node (`+task`, `+meeting`, `+issue`, …) whose type has a `project` field gets the project tag, `#ACME`, wherever it sits, under the project node too. Leave it off when the project isn't clear: an untagged node can be tagged later, a wrongly tagged one shows up in the wrong project.
 - Prefer tags to fields where the field has `tags:: true`: `#ACME`, not `[project:: ACME]`. See the `ord` skill's "Tags over fields".
 - To list a task or meeting under the day as well, mirror it on its own line, `@ Send mapping draft to Anna`, instead of copying it. To mention it in a sentence, link it: `[[Send mapping draft to Anna]]`.
 - Don't add `^id` to new nodes. Add one only when necessary, e.g. a link target whose label isn't unique. Journal nodes always get their `^journal-…` ID.
 - Commit messages name the project or the day: `ACME: notes from weekly sync 2026-10-23`, `journal: plan for 2026-10-24`.
+
+**What to confirm.** Adding notes, tasks and captures needs no confirmation. Ask first before changing more than a handful of nodes, deleting or moving nodes, editing text you didn't write in this session, or changing `Ord.workspace`.
+
+## Capturing
+
+From something the user said to the right line in the right place, with at most one question.
+
+**Pick the shape** from what was said; don't ask.
+
+| Sounds like | Write |
+|---|---|
+| an action: "I need to…", "remind me to…", starts with a verb | `[ ] … +task` |
+| a decision | a line under the project's Decisions |
+| an observation or fact worth keeping | a plain line under the project's section or the day node, or `… +note` with `[date:: …]` when it stands on its own |
+| an open question | a line under the project's Questions, or `… #question` on the day node |
+| a proposal or "what if" | `… #idea` |
+| something to raise with someone | `… #discuss` with the person in the text |
+| a plain scrap | a plain line under the day node |
+
+A plain line is a fine result; don't tag for the sake of it. Don't invent types: `#question`, `#idea` and `#discuss` are tags.
+
+- **Several items:** split dictation into sibling lines, all in one commit, not one run-on line.
+- **Wording:** use the user's own words. Fix dictation garble and punctuation, but don't rephrase, expand shorthand, translate or "improve" the thought. Keep each point in the language it was said in; Swedish, Norwegian and English are often mixed. If something can't be parsed, capture it as said and say so.
+- **Due dates** only when stated. Never infer one from urgent phrasing. Resolve "Friday" or "next week" to an ISO date yourself.
+- **Project:** tag it when the project is named or obvious from the conversation. If two projects fit equally, ask. Otherwise leave it off.
+- **Finish** with one line: what was captured, where, and the commit.
+
+**People, companies and projects.** Before creating one, search for it: the full name, the surname alone, a company without its legal suffix (AB, Oy, AS), and other spellings (ø/o, ö/o, å/a, é/e). Two nodes with one label break every link to that label. If something close exists, show it and ask. Fill only the facts you were given: a blank field beats an invented title or email, which later reads as verified.
+
+## Finding
+
+Answer from NOTES, with sources. Read-only.
+
+1. **Resolve the anchor first:** the project's tag, a type, a day's `^journal-…` ID, a person's name. Search by it, then fall back to words.
+2. **`search_md` is literal text over every line**, children included, ignoring case. Try several phrasings and languages, and the client's own words. Narrow with `path_prefix` when the results are many.
+3. **Read before answering.** Read the hits' files, or the nodes around them, before answering a question about content. A matching line is not an answer.
+4. **Cite** each claim with its file and line and its date (from the day node it sits under, or its `date` field): `journal/journal-2026-W44.ord:12, 2026-10-29`. Separate what the notes say from what you infer. When notes conflict, show both with their dates; the newer one usually wins, and say so.
+5. **Report an empty result plainly**, with what you searched: "Nothing on X: searched `#ACME`, 'datamodell' and 'data model'." Don't fill gaps with general knowledge about the client.
+
+**Project status:** read the `+project` node, its open tasks (`#ACME` with `[ ]` or `[-]`), and its recent changes (`history` on the files it's in). Lead with where things stand, then open tasks, then what is stale. Flag an `active` project with nothing new for 30 days or more, and a `closed` one with open tasks.
+
+Quiet stretches are normal: an empty day or a project with no news is not a problem. Say what you found and move on.
+
+## Tasks
+
+- **Open means actionable:** `[ ]` and `[-]`. Say that's the filter. Waiting (`[?]`), someday (`[s]`) and dropped (`[~]`) are left out unless asked for. Overdue means a `due` before today on an open task.
+- **Presenting:** group by project, most urgent first: overdue, due today, due soon, undated last. Give honest counts ("14 open, 6 waiting, 3 overdue") and say when the list is cut. Flag overdue tasks and tasks with no project once, without comment on the size of the backlog.
+- **Changing:** done `[x]`, started `[-]`, waiting `[?]`, someday `[s]`, dropped `[~]`; a new due date edits the `due` value. Resolve the exact task first, and ask when the reference fits several. For more than three changes, list them before committing them all in one commit.
+
+## Meetings
+
+- **Find the meeting first:** search `+meeting` with its date (`date:: 2026-10-23`) or its title. Add notes to the meeting node that exists; a second node for the same meeting splits the notes.
+- **Notes** go as children of the meeting node, one line per topic with its points nested under it. Keep the user's words and languages, as in "Capturing".
+- **Actions** become `[ ] … #ACME +task` lines nested under their topic. An owner other than the user goes in the text. With more than a couple of actions, show them and confirm before writing: a commitment put on the wrong person is worse than a missing one.
+- **Prep:** earlier meetings with the same title, open tasks for the project, and `#discuss` lines that name an attendee. Lead with what is unresolved.
+
+## Gotchas
+
+Lessons about NOTES and pen. Ord's own are in the `ord` skill. Add one here, with its date, when something goes wrong in a way the rules above didn't prevent.
+
+- `search_md` is literal, not a regex: `+task` finds the text `+task`, so `search_md("[ ] ")` and `search_md("+task")` are two different lists. (2026-11-03)
+- A tag in a field value is text: `notify:: #proj-acme` is the Slack channel's name, not a tag. (2026-11-03)
 
 ## Stash
 

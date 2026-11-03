@@ -25,16 +25,17 @@ Ord rules are written in one place and copied, never retyped:
 | Fact | Owner | Here |
 |---|---|---|
 | Ord syntax and meaning | the spec, `ordlang/ord` | links only |
-| How an LLM writes Ord | `ordlang/ord` `LLM_guide/`, released with the spec | `plugins/routine/skills/ord` is generated from it; never edit it by hand |
+| How an LLM writes Ord | `ordlang/ord` `LLM_guide/`: `brief.md` (syntax, also served as ordlang.org/brief.md) and `GUIDE.md`, released with the spec | `plugins/routine/skills/ord` is generated from both; never edit it by hand |
 | Types and fields in NOTES | NOTES `Ord.workspace` | skills read it at run time and don't list fields |
 | pen's tools | the pen server, `psu/pen-mcp` | the `pen` skill covers workflow only and points to `ord` for syntax |
+| Open Ord design questions and proposals | `psu/pen` `ordlang/` (`Open questions.ord`, one `+doc` per proposal) | none |
 
 Other skills say "follow the `ord` skill" instead of restating Ord. Skill-specific parts of the ord skill (frontmatter, the Tools section) are in `scripts/ord-skill/`.
 
 When Ord changes, in this order:
 
-1. Change the spec and `LLM_guide/` in one commit in `ordlang/ord`; add a Gotchas line when an old form still reads but means something else.
-2. Update the Ordlang CLI (`psu/Ordlang`) to that spec version.
+1. Change the spec and `LLM_guide/` (brief and guide) in one commit in `ordlang/ord`; add a Gotchas line when an old form still reads but means something else.
+2. Bump the `spec` submodule in `ordlang/ordlang.org` (Dependabot opens the pull request; merging deploys the site). Update the Ordlang CLI (`psu/Ordlang`) to that spec version.
 3. Migrate NOTES: its definitions, and `ord::` under Settings in `Ord.workspace`.
 4. Here: `node scripts/sync-ord-guide.mjs --commit <sha>`, bump `plugins/routine/.claude-plugin/plugin.json`, commit.
 5. CI checks the copy matches the lock, the examples in every skill pass `ord index`, and every changed plugin has a new version. The Ord checks run once the CLI implements the locked spec version, and need the `ORDLANG_TOKEN` secret.

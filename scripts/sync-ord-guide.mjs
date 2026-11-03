@@ -6,9 +6,10 @@
 //   node scripts/sync-ord-guide.mjs --commit <sha>  move the lock to <sha>, then rewrite
 //   node scripts/sync-ord-guide.mjs --check         fail if the skill differs from the locked guide
 //
-// SKILL.md is scripts/ord-skill/frontmatter.md, then LLM_guide/GUIDE.md, then
-// scripts/ord-skill/tools.md. references/ is LLM_guide/references/ as is. Links
-// to the specs (../X.md) become GitHub links at the locked commit.
+// SKILL.md is scripts/ord-skill/frontmatter.md, then LLM_guide/brief.md, then
+// LLM_guide/GUIDE.md, then scripts/ord-skill/tools.md. references/ is
+// LLM_guide/references/ as is. Links to the specs (../X.md) become GitHub
+// links at the locked commit.
 
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -16,7 +17,7 @@ import { join } from "node:path";
 const SKILL = "plugins/routine/skills/ord";
 const LOCAL = "scripts/ord-skill";
 const LOCK = join(LOCAL, "guide.lock");
-const FILES = ["GUIDE.md", "references/formulas.md", "references/queries.md", "references/csv.md", "references/diagnostics.md", "references/recipes.md"];
+const FILES = ["brief.md", "GUIDE.md", "references/formulas.md", "references/queries.md", "references/csv.md", "references/diagnostics.md", "references/recipes.md"];
 
 const args = process.argv.slice(2);
 const check = args.includes("--check");
@@ -54,11 +55,13 @@ lock.version = version;
 const want = {
   "SKILL.md":
     readFileSync(join(LOCAL, "frontmatter.md"), "utf8") +
-    specLinks(guide["GUIDE.md"], lock.repo, lock.commit, 1).trimEnd() +
+    guide["brief.md"].trimEnd() +
+    "\n\n" +
+    specLinks(guide["GUIDE.md"], lock.repo, lock.commit, 1).replace("[Ord in brief](brief.md) first", "Ord in brief, above, first").trimEnd() +
     "\n" +
     readFileSync(join(LOCAL, "tools.md"), "utf8"),
 };
-for (const f of FILES.slice(1)) want[f] = specLinks(guide[f], lock.repo, lock.commit, 2);
+for (const f of FILES.slice(2)) want[f] = specLinks(guide[f], lock.repo, lock.commit, 2);
 
 if (check) {
   const have = readLock();

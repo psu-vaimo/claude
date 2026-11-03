@@ -76,8 +76,8 @@ From the issues the user touched today, propose the remaining status changes (In
 
 - Collect tomorrow's meetings, open NOTES tasks due tomorrow or still open from today, and workable Jira issues with the most urgency (due date, client waiting, planned time in NOTES not yet used).
 - Propose a short plan: meetings, then up to five priorities. Keep it realistic against free time in the calendar.
-- After the user's go-ahead, have pen write it under tomorrow's day node (`^journal-YYYY-MM-DD`, created if missing) as a "Plan" node with the priorities as children, linking existing tasks by label (`[[label]]`) instead of duplicating them. Don't add IDs to the plan or its children.
+- After the user's go-ahead, have pen write it under tomorrow's day node (`^journal-YYYY-MM-DD`, created if missing) as a "Plan" node with the priorities as children, mirroring existing tasks (`@ label`, pen's "Where things go") instead of duplicating them. Don't add IDs to the plan or its children.
 
 ## Output
 
-Direct and brief. Tables for lists, no long prose. Never use dashes as punctuation or semicolons. End each routine with at most one question.
+Direct and brief. Tables for lists, no long prose. A status read, not a performance review: report what is open and what is stale, name the two or three things that need a decision, and stop. No encouragement or coaching, and no comments on the size of the backlog. Never use dashes as punctuation or semicolons. End each routine with at most one question.
