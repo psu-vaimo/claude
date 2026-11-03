@@ -1,0 +1,79 @@
+# Reusable: builds the Ordlang CLI and runs an Ord check with it, once the CLI
+# implements the spec version the caller is written for. Called by this repo's
+# CI and by psu-vaimo/NOTES, so the check is defined in one place.
+#
+# Needs the secret ORDLANG_TOKEN: a fine-grained token with read access to the
+# contents of psu/Ordlang. Without it, the check is skipped with a warning.
+name: Ord check
+
+on:
+  workflow_call:
+    inputs:
+      version-command:
+        description: Shell command, run in the caller's checkout, that prints the spec version the caller is written for
+        required: true
+        type: string
+      command:
+        description: Shell command that runs the check; $ORD is the path to the ord CLI
+        required: true
+        type: string
+    secrets:
+      ORDLANG_TOKEN:
+        required: false
+
+jobs:
+  ord:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Spec version the caller is written for
+        id: want
+        run: echo "version=$(${{ inputs.version-command }})" >> "$GITHUB_OUTPUT"
+      - name: Token for psu/Ordlang
+        id: token
+        env:
+          TOKEN: ${{ secrets.ORDLANG_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::warning::ORDLANG_TOKEN is not set, so the Ord check is skipped"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.ok == 'true'
+        with:
+          repository: psu/Ordlang
+          token: ${{ secrets.ORDLANG_TOKEN }}
+          path: .ordlang
+          submodules: true
+      - name: Spec version the CLI implements
+        id: have
+        if: steps.token.outputs.ok == 'true'
+        run: echo "version=$(grep -m1 -o '^Version [^,]*' .ordlang/spec/Ord_Specification.md | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+      - name: Compare versions
+        id: match
+        if: steps.token.outputs.ok == 'true'
+        run: |
+          echo "Written for ${{ steps.want.outputs.version }}, CLI implements ${{ steps.have.outputs.version }}"
+          if [ "${{ steps.want.outputs.version }}" = "${{ steps.have.outputs.version }}" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::The Ordlang CLI implements spec ${{ steps.have.outputs.version }}, not ${{ steps.want.outputs.version }}, so the Ord check is skipped until it catches up"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.match.outputs.ok == 'true'
+        with:
+          node-version: "22"
+      - name: Build the CLI
+        if: steps.match.outputs.ok == 'true'
+        run: |
+          npm ci --prefix .ordlang
+          npm run build --prefix .ordlang
+          chmod +x .ordlang/dist/cli.js
+      - name: Check
+        if: steps.match.outputs.ok == 'true'
+        env:
+          ORD: ${{ github.workspace }}/.ordlang/dist/cli.js
+        run: ${{ inputs.command }}

@@ -17,3 +17,28 @@ Each plugin has its manifest in `plugins/<plugin>/.claude-plugin/plugin.json` an
 - Bump `version` in the plugin's `plugin.json` with every change to it, or installed copies won't update.
 - A new plugin gets its own folder under `plugins/` and an entry in `marketplace.json`.
 - Run `claude plugin validate .` and `claude plugin validate plugins/<plugin>` before committing.
+
+## Ord: one owner per fact
+
+Ord rules are written in one place and copied, never retyped:
+
+| Fact | Owner | Here |
+|---|---|---|
+| Ord syntax and meaning | the spec, `ordlang/ord` | links only |
+| How an LLM writes Ord | `ordlang/ord` `LLM_guide/`, released with the spec | `plugins/routine/skills/ord` is generated from it; never edit it by hand |
+| Types and fields in NOTES | NOTES `Ord.workspace` | skills read it at run time and don't list fields |
+| pen's tools | the pen server, `psu/pen-mcp` | the `pen` skill covers workflow only and points to `ord` for syntax |
+
+Other skills say "follow the `ord` skill" instead of restating Ord. Skill-specific parts of the ord skill (frontmatter, the Tools section) are in `scripts/ord-skill/`.
+
+When Ord changes, in this order:
+
+1. Change the spec and `LLM_guide/` in one commit in `ordlang/ord`; add a Gotchas line when an old form still reads but means something else.
+2. Update the Ordlang CLI (`psu/Ordlang`) to that spec version.
+3. Migrate NOTES: its definitions, and `ord::` under Settings in `Ord.workspace`.
+4. Here: `node scripts/sync-ord-guide.mjs --commit <sha>`, bump `plugins/routine/.claude-plugin/plugin.json`, commit.
+5. CI checks the copy matches the lock, the examples in every skill pass `ord index`, and every changed plugin has a new version. The Ord checks run once the CLI implements the locked spec version, and need the `ORDLANG_TOKEN` secret.
+
+Checks to run locally: `node scripts/sync-ord-guide.mjs --check`, `node scripts/check-ord-examples.mjs` (needs `ord` at the same spec version), and `claude plugin eval plugins/routine --tag ord` for the Ord evals in `plugins/routine/evals/`.
+
+A lesson about Ord goes to the guide's Gotchas in `ordlang/ord`; one about NOTES or pen goes in the `pen` skill.

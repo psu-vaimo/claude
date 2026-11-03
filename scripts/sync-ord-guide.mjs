@@ -1,0 +1,87 @@
+#!/usr/bin/env node
+// Builds plugins/routine/skills/ord from the Ord LLM guide at the commit in
+// scripts/ord-skill/guide.lock.
+//
+//   node scripts/sync-ord-guide.mjs                 rewrite the skill from the locked commit
+//   node scripts/sync-ord-guide.mjs --commit <sha>  move the lock to <sha>, then rewrite
+//   node scripts/sync-ord-guide.mjs --check         fail if the skill differs from the locked guide
+//
+// SKILL.md is scripts/ord-skill/frontmatter.md, then LLM_guide/GUIDE.md, then
+// scripts/ord-skill/tools.md. references/ is LLM_guide/references/ as is. Links
+// to the specs (../X.md) become GitHub links at the locked commit.
+
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const SKILL = "plugins/routine/skills/ord";
+const LOCAL = "scripts/ord-skill";
+const LOCK = join(LOCAL, "guide.lock");
+const FILES = ["GUIDE.md", "references/formulas.md", "references/queries.md", "references/csv.md", "references/diagnostics.md", "references/recipes.md"];
+
+const args = process.argv.slice(2);
+const check = args.includes("--check");
+const newCommit = args.includes("--commit") ? args[args.indexOf("--commit") + 1] : null;
+
+function readLock() {
+  const lock = {};
+  for (const line of readFileSync(LOCK, "utf8").split("\n")) {
+    const m = line.match(/^(\w+):\s*(.+)$/);
+    if (m) lock[m[1]] = m[2].trim();
+  }
+  return lock;
+}
+
+async function fetchText(repo, commit, path) {
+  const url = `https://raw.githubusercontent.com/${repo}/${commit}/LLM_guide/${path}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  return res.text();
+}
+
+const specLinks = (text, repo, commit, depth) =>
+  text.replace(new RegExp(`\\]\\(${"\\.\\./".repeat(depth)}([A-Za-z_]+\\.md)\\)`, "g"), `](https://github.com/${repo}/blob/${commit}/$1)`);
+
+const lock = readLock();
+if (newCommit) {
+  lock.commit = newCommit;
+}
+const guide = {};
+for (const f of FILES) guide[f] = await fetchText(lock.repo, lock.commit, f);
+const version = guide["GUIDE.md"].match(/^Version ([^,]+),/m)?.[1];
+if (!version) throw new Error("GUIDE.md has no version line");
+lock.version = version;
+
+const want = {
+  "SKILL.md":
+    readFileSync(join(LOCAL, "frontmatter.md"), "utf8") +
+    specLinks(guide["GUIDE.md"], lock.repo, lock.commit, 1).trimEnd() +
+    "\n" +
+    readFileSync(join(LOCAL, "tools.md"), "utf8"),
+};
+for (const f of FILES.slice(1)) want[f] = specLinks(guide[f], lock.repo, lock.commit, 2);
+
+if (check) {
+  const have = readLock();
+  let bad = have.version !== version ? [`guide.lock: version is ${have.version}, the guide at ${lock.commit} is ${version}`] : [];
+  for (const [f, text] of Object.entries(want)) {
+    let current = null;
+    try {
+      current = readFileSync(join(SKILL, f), "utf8");
+    } catch {}
+    if (current !== text) bad.push(`${SKILL}/${f}: differs from the guide at ${lock.commit}; run node scripts/sync-ord-guide.mjs`);
+  }
+  const extra = readdirSync(join(SKILL, "references")).filter((f) => !want[`references/${f}`]);
+  for (const f of extra) bad.push(`${SKILL}/references/${f}: not in the guide`);
+  for (const b of bad) console.log(b);
+  console.log(bad.length ? "ord skill is out of sync" : `ord skill matches the guide ${version} at ${lock.commit.slice(0, 7)}`);
+  process.exit(bad.length ? 1 : 0);
+}
+
+rmSync(join(SKILL, "references"), { recursive: true, force: true });
+mkdirSync(join(SKILL, "references"), { recursive: true });
+for (const [f, text] of Object.entries(want)) writeFileSync(join(SKILL, f), text);
+writeFileSync(
+  LOCK,
+  `# The LLM guide the ord skill is copied from. Change it only with scripts/sync-ord-guide.mjs.\nrepo: ${lock.repo}\ncommit: ${lock.commit}\nversion: ${lock.version}\n`,
+);
+console.log(`ord skill written from the guide ${version} at ${lock.commit.slice(0, 7)}`);

@@ -40,13 +40,11 @@ pen edits text files in GitHub repositories: Ord (preferred) and markdown (`.md`
 - A rate-limit error says when GitHub's limit resets. Wait until then; don't retry in a loop.
 
 ## Ord in pen
-The `ord` skill has the full rules, and https://ordlang.org the full syntax. The ones that matter most for edits:
+How to write Ord is in the `ord` skill only: load it before writing Ord, and don't rely on a summary here or in the server's instructions. What is specific to pen:
 
-- One line is one node; children are indented one tab deeper. No markdown headings: a node with children is a section.
-- A field is `key:: value` on its own line, or `[key:: value]` in brackets on a node line. A line with `::` outside brackets and quotes is a field line, so put `::` in prose in backticks. Notes and prose are added as child lines. Use fields for data points, attributes you filter or compare on, references, and structured information repeated on several nodes.
-- Change only the lines the edit needs. In `str_replace`, include the leading tabs in both strings, and indent new lines like their siblings. Prefer `edit_section` or `move_node`, which indent for you.
+- In `str_replace`, include the leading tabs in both strings, and indent new lines like their siblings. Prefer `edit_section` or `move_node`, which indent for you.
 - Adding to a node: `edit_section` with `mode:"append"` and unindented `content` puts the lines last under it, at the right depth, even when the node has no children yet.
-- To add something for today in a workspace with a journal, find the day node by its id with `search_md("^journal-2026-10-22")` and address it, e.g. `heading:"^journal-2026-10-22"`. If it doesn't exist yet, find its week (`^journal-2026-W43`) or month (`^journal-2026-10`) node the same way and add the day there in date order, labelled like the day nodes around it. If that is missing too, create the file as the workspace's `journal::` setting says (`file::` week, month or year, `folder::`), named like the existing journal files. The `ord` skill's recipes have the details.
+- To add something for today in a workspace with a journal, find the day node by its id with `search_md("^journal-2026-10-22")` and address it, e.g. `heading:"^journal-2026-10-22"`. If it doesn't exist yet, find its week (`^journal-2026-W43`) or month (`^journal-2026-10`) node the same way and add the day there in date order, labelled like the day nodes around it. If that is missing too, create the file as the workspace's `journal::` setting says (`file::` week, month or year, `folder::`), named like the existing journal files.
 - Commit results warn, without blocking, when an edit introduces mixed tabs and spaces, a line more than one level deeper than its parent, or a `note::`/`[note:: …]` field. Fix it in a follow-up commit.
 
 ## Repo conventions
@@ -102,8 +100,8 @@ ACME +project
 - Day-bound things go under the day node in the journal: the daily plan, the day's meetings, captures, and tasks with no clear project (`[ ] Reply to Anna: invoice [due:: 2026-10-23] +task`).
 - A task is `[ ] label #ACME +task` with `[due:: …]`. Complete it with `[x]`.
 - Every typed node (`+task`, `+meeting`, `+issue`, …) whose type has a `project` field gets the project tag, `#ACME`, wherever it sits, under the project node too. Leave it off only when there is no clear project.
-- Prefer shortforms to fields: `#ACME` not `[project:: ACME]`, `@anna` not `owner:: anna`. See the `ord` skill's "Shortforms over fields".
-- To point at a task or meeting from the journal, link it by label, `[[Send mapping draft to Anna]]`, instead of copying it.
+- Prefer tags to fields where the field has `tags:: true`: `#ACME`, not `[project:: ACME]`. See the `ord` skill's "Tags over fields".
+- To list a task or meeting under the day as well, mirror it on its own line, `@ Send mapping draft to Anna`, instead of copying it. To mention it in a sentence, link it: `[[Send mapping draft to Anna]]`.
 - Don't add `^id` to new nodes. Add one only when necessary, e.g. a link target whose label isn't unique. Journal nodes always get their `^journal-…` ID.
 - Commit messages name the project or the day: `ACME: notes from weekly sync 2026-10-23`, `journal: plan for 2026-10-24`.
 

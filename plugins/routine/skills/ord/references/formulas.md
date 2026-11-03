@@ -1,6 +1,6 @@
 # Ord formulas (JSONata)
 
-Rules: Semantics M36 to M45. Informative guide: `Semantics/Formulas`.
+Rules: Semantics M36 to M45.
 
 A formula is a JSONata 2.x expression written as `=(…)` (M41, Spec L12). Always wrap it in parentheses: `=` must be followed by a letter, `!` or `(`, so `=$sum(x)` is text and `=($sum(x))` a formula. Inside the parentheses, `;` doesn't split a field's items (C15), so `=($a := 2; $a * 3)` is one value.
 
@@ -8,27 +8,27 @@ A formula is a JSONata 2.x expression written as `=(…)` (M41, Spec L12). Alway
 
 | Where | Written | Notes |
 |---|---|---|
-| Computed field, on a type | `total:: =($sum(children.amount))` under `fields::` | Shown by tools, never written into nodes |
-| Auto value, on a type | `id:: auto $slug(label)`, `code:: auto "T-" & $seq(3)` | Written once, when the node gets the type and the field is empty |
-| Computed label, on a type | `label:: =(first & " " & last)` | Written into the node line by editors, after which the line's tags stay (M38); don't edit it by hand |
+| Computed field, on a type | `total:: =($sum(_children.amount))` under `fields::` | Shown by tools, never written into nodes |
+| Auto value, on a type | `_id:: auto $slug(_label)`, `code:: auto "T-" & $seq(3)` | Written once, when the node gets the type and the field is empty |
+| Computed label, on a type | `_label:: =(first & " " & last)` | Written into the node line by editors; tags on the line stay (M38). Don't edit it by hand |
 | Check, under a field definition | `valid:: =($value in ["low", "high"])` | A result that isn't true is the error M40; the value stays |
 | Inline, in a label | `Total =(a + b)` | Output only |
-| Search filter, template column, footer | `=(due < $today())` | Output only, see queries.md |
+| Query, template column, footer | `=(due < $today())` | Output only, see queries.md |
 
-Not on ordinary nodes: `x:: =(1 + 1)` on a node that isn't a type definition is the error M39 and isn't evaluated. Move the formula to the type's `fields::`, or write an inline `=(…)` in the label.
+Not on ordinary nodes: `x:: =(1 + 1)` on a node that isn't a type definition or field definition is the error M39 and isn't evaluated. Move the formula to the type's `fields::`, or write an inline `=(…)` in the label.
 
 ## The data model a formula sees
 
 - `$` is the current node, so bare names are its fields: `due`, `hours`, `client`.
-- `$root` is the graph root; its `children` are each file's root node.
+- `$root` is the graph root; its `_children` are each file's root node.
 - A field with one value is that value; several values are an array.
-- Numbers are numbers. Booleans are booleans. Dates, datetimes, weeks and months are ISO text, so `due < $today()` compares correctly.
-- System fields: `label` (with its tags), `id`, `type` (an array of types), `state`, `tag` (the tags, nested ones as `project/apollo`), `parent` and `children` (child nodes, not field items).
-- A reference field's value is the node it refers to: `client.label`, `owner.email`.
-- A field with field children is an object: with `contact::` holding `primary:: anna` on a child line, `contact.primary` is `anna`. Steps continue through references only when the field is a reference field, so `contact.primary.email` reaches Anna's email only if `primary` has `target:: person` or is named after a sigil's type.
-- Keys that aren't plain JSONata names go in backticks: `` `Project lead`.email ``. That includes every key with a `-`: `days-left` reads as `days - left`, so write `` `days-left` ``. Prefer keys without `-` for fields that other formulas use.
+- Numbers are numbers, booleans booleans. Dates, datetimes, weeks and months are ISO text, so `due < $today()` compares correctly.
+- System fields have their `_` keys: `_label` (with its tags), `_id`, `_type` (an array of types), `_state`, `_tag` (nested tags as `project/apollo`), `_parent` (the owner) and `_children` (child nodes, not field items). A mirror child stands for its source in `_children` (M49).
+- A reference field's value is the node it refers to: `client._label`, `owner.email`.
+- A field with field children is an object: with `contact::` holding `primary:: anna` on a child line, `contact.primary` is `anna`. Steps continue through references only when the field is a reference field (`options:: +person`).
+- Keys that aren't plain JSONata names go in backticks: `` `Project lead`.email ``. That includes every key with a `-`: `days-left` reads as `days - left`, so write `` `days-left` ``. Prefer keys without `-` for fields other formulas use.
 - A field with only a default (a plain `value`) is empty to formulas; defaults are never written.
-- Everything else is JSONata: mapping `children.(price * qty)`, filtering `children[state != "done"]`, `&` for text, `+` for numbers only, `and`, `or`, `$not()`, `? :`, `in`, array literals `[…]`, `$x := …` bindings, and `$`-functions.
+- Everything else is JSONata: mapping `_children.(price * qty)`, filtering `_children[_state != "done"]`, `&` for text, `+` for numbers only, `and`, `or`, `$not()`, `? :`, `in`, array literals, `$x := …` bindings, and `$`-functions.
 
 ## Ord's functions (M42, M43)
 
@@ -53,58 +53,55 @@ JSONata's built-ins work as usual: text (`$uppercase`, `$lowercase`, `$substring
 ## Rules
 
 - **Date arithmetic.** Dates are text, so `due + 7` doesn't work. Use `$date(due, 7)` and `$days(start, end)`.
-- **Purity.** Formulas are pure. Only `$today()`, `$now()` and `$date()` with a date name follow the clock; their dependents recalculate at day change (`$now()` on a timer).
-- **Generators only in `auto`.** `$seq`, `$uuid`, `$id` and `$sid` would change on every evaluation, so they are errors in live formulas, queries and search settings.
+- **Purity.** Only `$today()`, `$now()` and `$date()` with a date name follow the clock.
+- **Generators only in `auto`.** `$seq`, `$uuid`, `$id` and `$sid` would change on every evaluation, so they are errors in live formulas and queries.
 - **No `~` in formulas.** Use `$date("tomorrow")`, not `~tomorrow`.
-- **Errors and cycles (M44).** A failing formula (M44.3), a cycle (M44.1) or a dependency on a cycle (M44.2) leaves the field empty with a diagnostic. Cycles are per node, so `hours:: =($sum(children.hours))` on a tree is fine.
-- **`valid` checks.** `$value` is the field's value, a list when it has several; `$values` is always all of them. `=($count($values) = 1)` checks a single value.
+- **Errors and cycles (M44).** A failing formula (M44.3), a cycle (M44.1) or a dependency on a cycle (M44.2) leaves the field empty with a diagnostic. Cycles are per node, so `hours:: =($sum(_children.hours))` on a tree is fine.
+- **`valid` checks (M40).** `$value` is the field's value, a list when it has several.
 
 ## Examples
 
-All checked against the implementation.
-
 ```
-Invoice [defines:: invoice]
+Invoice +type-def
+	name:: invoice
 	fields::
 		client::
-			target:: company
-		net:: =($sum(children.amount))
+			options:: +company
+		net:: =($sum(_children.amount))
 		gross:: =(net * 1.25)
 		code:: auto "INV-" & $seq(3)
-Task [defines:: task]
+Task +type-def
+	name:: task
 	fields::
 		due::
-		late:: =($exists(due) and due < $today() and state != "done")
-		days-left:: =($days(due))
-		this-week:: =(due in $date("this-week"))
+		late:: =($exists(due) and due < $today() and _state != "done")
+		daysleft:: =($days(due))
+		thisweek:: =(due in $date("this-week"))
 		priority::
 			valid:: =($value in ["low", "medium", "high"])
-Plant [defines:: plant]
+Plant +type-def
+	name:: plant
 	fields::
 		watered::
 		every::
 		next:: =($date(watered, every))
 		thirsty:: =(next <= $today())
-Person [defines:: person]
-	sigil:: @
+Person +type-def
+	name:: person
 	fields::
-		id:: auto $slug(label)
-		label:: =(first & " " & last)
+		_id:: auto $slug(_label)
+		_label:: =(first & " " & last)
 		initials:: =($uppercase($substring(first, 0, 1) & $substring(last, 0, 1)))
 ```
 
 More one-liners:
 
-- `=($count(children[state = "done"]))`: done children
+- `=($count(_children[_state = "done"]))`: done children
 - `=($node("i42").gross)`: a field on another node
-- `=("task" in type)`: has the type (`type` is a list, so use `in`, not `=`)
+- `=("task" in _type)`: has the type (`_type` is a list, so use `in`, not `=`)
 - ``=(`days-left` < 3)``: a hyphenated field, in backticks
-- `=($count(children[("task" in type) and state != "done"]))`: open tasks under this node
-- `=(parent.label)`: the owner's label
+- `=($count(_children[("task" in _type) and _state != "done"]))`: open tasks under this node
+- `=(_parent._label)`: the owner's label
 - `=($node("journal-" & $today()))`: today's journal node
-- `=($sum(children.(price * qty)))`: a sum of products
+- `=($sum(_children.(price * qty)))`: a sum of products
 - `=($format(net, "#,##0.00") & " SEK")`: formatted text
-
-## Checking a formula
-
-`ord eval --node <id|label> '<expr>' <dir>` prints the result on that node; the expression can be bare or `=(…)`. `ord graph --today 2026-10-22 <dir>` and `ord index <dir>` report formula diagnostics.
