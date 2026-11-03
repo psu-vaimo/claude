@@ -104,6 +104,8 @@ Call the venue +task
 Monday
 	@ Send mapping draft^t9x1
 	? +task [ ] #urgent
+Apollo +project
+	[ ] Send mapping draft #urgent +task ^t9x1
 ```
 
 ## Value forms
@@ -175,7 +177,7 @@ Right:
 
 Version 0.6.0-draft, 2026-11-03.
 
-This guide is informative. It tells a language model, or a tool that writes for one, how to read and write Ord so that its edits look like something a careful person typed. It follows the specs of the same version: [Ord specification](https://github.com/ordlang/ord/blob/d9f253212e71b64226cafbc3256457016960cc1f/Ord_Specification.md) (rules C, L, F), [Semantics](https://github.com/ordlang/ord/blob/d9f253212e71b64226cafbc3256457016960cc1f/Semantics.md) (rules M), [CSV mapping](https://github.com/ordlang/ord/blob/d9f253212e71b64226cafbc3256457016960cc1f/CSV_mapping.md) (rules V) and [JSON mapping](https://github.com/ordlang/ord/blob/d9f253212e71b64226cafbc3256457016960cc1f/JSON_mapping.md). Rule IDs are given so you can look them up. Where this guide and a spec disagree, the spec wins, and the guide has a bug.
+This guide is informative. It tells a language model, or a tool that writes for one, how to read and write Ord so that its edits look like something a careful person typed. It follows the specs of the same version: [Ord specification](https://github.com/ordlang/ord/blob/525b433063907153146b3c97b6bd1fb58fa80e8e/Ord_Specification.md) (rules C, L, F), [Semantics](https://github.com/ordlang/ord/blob/525b433063907153146b3c97b6bd1fb58fa80e8e/Semantics.md) (rules M), [CSV mapping](https://github.com/ordlang/ord/blob/525b433063907153146b3c97b6bd1fb58fa80e8e/CSV_mapping.md) (rules V) and [JSON mapping](https://github.com/ordlang/ord/blob/525b433063907153146b3c97b6bd1fb58fa80e8e/JSON_mapping.md). Rule IDs are given so you can look them up. Where this guide and a spec disagree, the spec wins, and the guide has a bug.
 
 It is released with the specs: a change to a spec that changes how Ord is written changes this guide and the brief in the same commit. The brief is also published at https://ordlang.org/brief.md, built from this folder. Tools that copy it, such as a Claude skill, pin it by version and check that their copy is unchanged.
 
