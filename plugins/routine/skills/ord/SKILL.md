@@ -33,7 +33,7 @@ Project Apollo
 - `key::` with nothing after it is an empty field. Its child lines are its values.
 - A line with `::` is a field line: the first `::` splits it into key and value, with or without a space after it, so `due::2026-10-15` is a field too. A `::` inside `[…]`, quotes or backticks doesn't count. A single colon is text, so `Note: remember this` is a node.
 - `;` separates values: `tags:: red; blue`. It only splits field values, never node labels.
-- An **inline field** sits on the node line in brackets: `Call Anna [due:: 2026-10-15]`. It means the same as a field line under the node. The value runs to the `]`, so it can have spaces: `[note:: two words]`.
+- An **inline field** sits on the node line in brackets: `Call Anna [due:: 2026-10-15]`. It means the same as a field line under the node. The value runs to the `]`, so it can have spaces: `[note:: two words]`. The key can be several words with single spaces between them, `[due date:: 2026-10-15]`; any other key is quoted, `["Project lead (2026)":: Anna]`.
 
 ```
 Invoice Ruukki +invoice
@@ -177,7 +177,7 @@ Right:
 
 Version 0.6.0-draft, 2026-11-03.
 
-This guide is informative. It tells a language model, or a tool that writes for one, how to read and write Ord so that its edits look like something a careful person typed. It follows the specs of the same version: [Ord specification](https://github.com/ordlang/ord/blob/525b433063907153146b3c97b6bd1fb58fa80e8e/Ord_Specification.md) (rules C, L, F), [Semantics](https://github.com/ordlang/ord/blob/525b433063907153146b3c97b6bd1fb58fa80e8e/Semantics.md) (rules M), [CSV mapping](https://github.com/ordlang/ord/blob/525b433063907153146b3c97b6bd1fb58fa80e8e/CSV_mapping.md) (rules V) and [JSON mapping](https://github.com/ordlang/ord/blob/525b433063907153146b3c97b6bd1fb58fa80e8e/JSON_mapping.md). Rule IDs are given so you can look them up. Where this guide and a spec disagree, the spec wins, and the guide has a bug.
+This guide is informative. It tells a language model, or a tool that writes for one, how to read and write Ord so that its edits look like something a careful person typed. It follows the specs of the same version: [Ord specification](https://github.com/ordlang/ord/blob/8525790b8a9c199ba602f573a0b6f2eb73335375/Ord_Specification.md) (rules C, L, F), [Semantics](https://github.com/ordlang/ord/blob/8525790b8a9c199ba602f573a0b6f2eb73335375/Semantics.md) (rules M), [CSV mapping](https://github.com/ordlang/ord/blob/8525790b8a9c199ba602f573a0b6f2eb73335375/CSV_mapping.md) (rules V) and [JSON mapping](https://github.com/ordlang/ord/blob/8525790b8a9c199ba602f573a0b6f2eb73335375/JSON_mapping.md). Rule IDs are given so you can look them up. Where this guide and a spec disagree, the spec wins, and the guide has a bug.
 
 It is released with the specs: a change to a spec that changes how Ord is written changes this guide and the brief in the same commit. The brief is also published at https://ordlang.org/brief.md, built from this folder. Tools that copy it, such as a Claude skill, pin it by version and check that their copy is unchanged.
 

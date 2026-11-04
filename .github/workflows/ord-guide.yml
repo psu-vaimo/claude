@@ -1,0 +1,21 @@
+# Fails when the Ord LLM guide changed in ordlang/ord since the commit the ord
+# skill is locked to, so the skill can't fall behind without a red run.
+# Fix: node scripts/sync-ord-guide.mjs --commit <sha>, bump the routine plugin.
+name: Ord guide is current
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node scripts/sync-ord-guide.mjs --stale
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

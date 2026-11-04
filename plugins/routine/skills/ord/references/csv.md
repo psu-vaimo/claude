@@ -1,6 +1,6 @@
 # CSV files in an Ord workspace
 
-Rules: [CSV mapping](https://github.com/ordlang/ord/blob/525b433063907153146b3c97b6bd1fb58fa80e8e/CSV_mapping.md) (V1 to V15), Semantics M14 to M16.
+Rules: [CSV mapping](https://github.com/ordlang/ord/blob/8525790b8a9c199ba602f573a0b6f2eb73335375/CSV_mapping.md) (V1 to V15), Semantics M14 to M16.
 
 Inside a workspace, every `.csv` file is part of the graph: each row after the header is a node, and each column a field. Use CSV for many rows of the same shape (time logs, line items, contacts); use text files for prose and nesting.
 

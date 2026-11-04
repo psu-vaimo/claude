@@ -5,6 +5,7 @@
 //   node scripts/sync-ord-guide.mjs                 rewrite the skill from the locked commit
 //   node scripts/sync-ord-guide.mjs --commit <sha>  move the lock to <sha>, then rewrite
 //   node scripts/sync-ord-guide.mjs --check         fail if the skill differs from the locked guide
+//   node scripts/sync-ord-guide.mjs --stale         fail if the guide changed upstream since the lock
 //
 // SKILL.md is scripts/ord-skill/frontmatter.md, then LLM_guide/brief.md, then
 // LLM_guide/GUIDE.md, then scripts/ord-skill/tools.md. references/ is
@@ -43,6 +44,23 @@ const specLinks = (text, repo, commit, depth) =>
   text.replace(new RegExp(`\\]\\(${"\\.\\./".repeat(depth)}([A-Za-z_]+\\.md)\\)`, "g"), `](https://github.com/${repo}/blob/${commit}/$1)`);
 
 const lock = readLock();
+
+// --stale: fail when LLM_guide/ changed in the guide repo's main since the locked commit.
+if (args.includes("--stale")) {
+  const headers = process.env.GITHUB_TOKEN ? { authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {};
+  const res = await fetch(`https://api.github.com/repos/${lock.repo}/compare/${lock.commit}...main`, { headers });
+  if (!res.ok) throw new Error(`compare ${lock.commit}...main: ${res.status}`);
+  const { ahead_by, files = [] } = await res.json();
+  const guideFiles = files.map((f) => f.filename).filter((f) => f.startsWith("LLM_guide/"));
+  if (guideFiles.length) {
+    console.log(`The guide changed in ${lock.repo} main since ${lock.commit.slice(0, 7)}: ${guideFiles.join(", ")}`);
+    console.log("Run node scripts/sync-ord-guide.mjs --commit <main's sha>, bump the routine plugin's version and commit.");
+    process.exit(1);
+  }
+  console.log(`The guide is current: ${lock.repo} main is ${ahead_by} commits ahead of the lock, none in LLM_guide/`);
+  process.exit(0);
+}
+
 if (newCommit) {
   lock.commit = newCommit;
 }

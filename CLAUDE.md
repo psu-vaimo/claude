@@ -38,7 +38,7 @@ When Ord changes, in this order:
 2. Bump the `spec` submodule in `ordlang/ordlang.org` (Dependabot opens the pull request; merging deploys the site). Update the Ordlang CLI (`psu/Ordlang`) to that spec version.
 3. Migrate NOTES: its definitions, and `ord::` under Settings in `Ord.workspace`.
 4. Here: `node scripts/sync-ord-guide.mjs --commit <sha>`, bump `plugins/routine/.claude-plugin/plugin.json`, commit.
-5. CI checks the copy matches the lock, the examples in every skill pass `ord index`, and every changed plugin has a new version. The Ord checks run once the CLI implements the locked spec version, and need the `ORDLANG_TOKEN` secret.
+5. `ordlang/ord` CI fails a normative spec change that neither changes `LLM_guide/` nor says `LLM guide: no change` in the changelog. A daily workflow here (`ord-guide.yml`, `--stale`) fails when `LLM_guide/` moved past the lock. CI checks the copy matches the lock, the examples in every skill pass `ord index`, and every changed plugin has a new version. The Ord checks run once the CLI implements the locked spec version, and need the `ORDLANG_TOKEN` secret.
 
 Checks to run locally: `node scripts/sync-ord-guide.mjs --check`, `node scripts/check-ord-examples.mjs` (needs `ord` at the same spec version), and `claude plugin eval plugins/routine --tag ord` for the Ord evals in `plugins/routine/evals/`.
 
