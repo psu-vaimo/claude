@@ -25,6 +25,7 @@ pen edits text files in GitHub repositories: Ord (preferred) and markdown (`.md`
 - `history` and `show_commit` answer who changed what and when.
 
 ## Writing
+- **Edit lines, not files.** Ord is plain text, one node per line. The user edits the same files in an editor and in other sessions. Edits that touch only the lines they change merge cleanly, keep `git diff` readable as a list of what changed, and don't overwrite someone else's change. Rewriting a file or a section loses whatever changed since you read it.
 - `commit_edits` is the only way to edit. One call = one commit, all edits or none. Put every change in one call. Later edits see earlier ones.
 - Pick the smallest operation:
   - `str_replace` for exact text changes. Copy `old_string` straight from `read_md` or `search_md` output, tabs included. `replace_all:true` replaces every match.
@@ -46,7 +47,8 @@ How to write Ord is in the `ord` skill only: load it before writing Ord, and don
 
 - In `str_replace`, include the leading tabs in both strings, and indent new lines like their siblings. Prefer `edit_section` or `move_node`, which indent for you.
 - Adding to a node: `edit_section` with `mode:"append"` and unindented `content` puts the lines last under it, at the right depth, even when the node has no children yet.
-- To add something to a day in a workspace with a journal, call `find_day(date)`. If the day exists, add to it with `edit_section`, `heading:"^journal-2026-10-22"` and `mode:"append"`. If it doesn't, pass the edit `find_day` returned to `commit_edits` as it is, first in the same call, then add under the day with `edit_section` on its `^journal-…` ID. Don't invent day, week or month labels or placement yourself. To only read a day, `find_day` is enough; it changes nothing.
+- **Adding to a day: append blindly.** A day node's ID is `^journal-` and the date, and with `Ord.workspace`'s `journal::` set to `file:: week` and `folder:: journal`, it is in `journal/journal-<ISO week>.ord`. The ISO week is the one that contains the date's Thursday: 2026-11-04 is in `2026-W45`, and 2027-01-01 is in `2026-W53`. So add to a day without reading or finding anything: `commit_edits` with `edit_section`, `path:"journal/journal-2026-W45.ord"`, `heading:"^journal-2026-11-04"`, `mode:"append"` and the new lines unindented. This works under a week node or at the top of the file alike.
+- **When the day is missing,** that commit fails with "does not exist" or "No node … carries the id", and nothing is written. Then call `find_day(date)` and send a new `commit_edits` call: first the edit `find_day` returned, as it is, then the same `edit_section` append. Don't invent day, week or month labels or placement yourself. To only read a day, `find_day` is enough; it changes nothing.
 - Commit results warn, without blocking, when an edit introduces mixed tabs and spaces, a line more than one level deeper than its parent, or a `note::`/`[note:: …]` field, and list the Ord diagnostics the edit added: references that don't resolve or are ambiguous, duplicate IDs, a second state or ID on a node, unknown settings on definitions. Fix what you caused in a follow-up commit.
 
 ## Repo conventions
@@ -66,7 +68,7 @@ All note taking goes through this skill, into `psu-vaimo/NOTES`, in Ord. That co
 - **By tag:** `query("#ACME")` for everything about a project, tagged or with `project:: ACME`.
 - **By id:** `query("@^stash")`. IDs in use: `^journal-2026-10-22` for a day, `^journal-2026-W43` for a week, `^stash` for the stash, `^issue-mapping` for the user's rules that route recurring tasks and meetings to Jira issues, `^internal-tickets` for the internal tickets for work that isn't for a client and isn't in the mapping.
 
-If a search finds nothing, the node doesn't exist yet: say so, and create it only when the work needs it. Read a node before adding to it. Project codes, clients, Jira keys and people are only in NOTES; look them up there, the skills only use placeholders.
+If a search finds nothing, the node doesn't exist yet: say so, and create it only when the work needs it. **Appending needs no read:** adding a capture, task or note under a node you can address (`^journal-…`, `^stash`, a unique project label or its section, such as `"ACME > Tasks"`) is one `commit_edits` call; a wrong address fails and writes nothing. Read first only when placement or duplicates matter: before adding a person, company, project or meeting, and before adding notes to a meeting that may already have them. Project codes, clients, Jira keys and people are only in NOTES; look them up there, the skills only use placeholders.
 
 **New nodes** go under the node they belong to: project things under the project's `+project` node, day-bound things under the day node. A node with no obvious parent, such as a new project, goes next to existing nodes of the same type. Only when there are none, create a file named after it and say where.
 
@@ -141,11 +143,13 @@ Answer from NOTES, with sources. Read-only.
 
 1. **Resolve the anchor first** and find it with `query`: the project's tag, a type, a day's `^journal-…` ID, as in `query("#ACME +task")` or `query("+meeting [date:: 2026-10-23]")`. Then fall back to words.
 2. **For words, use `search_md`**: literal text over every line, children included, ignoring case. Try several phrasings and languages, and the client's own words. Narrow with `path_prefix` when the results are many.
-3. **Read before answering.** Read the hits' files, or the nodes around them, before answering a question about content. A matching line is not an answer.
+3. **A hit is a whole node.** In Ord, one line is one node, so a `query` or `search_md` hit already carries the node's state, label, tags, type and inline fields. For "what's open", "when is X due" or "is X done", the hit lines are the answer. Read the file, or the node with its children, only when the answer is in the children (meeting notes, a decision's reasoning), in a parent (which project or day it sits under, when no tag or date says so), or in a prose line, which is often a fragment of a thought. Hits are cut at 300 characters; read the line when one ends in "…".
 4. **Cite** each claim with its file and line and its date (from the day node it sits under, or its `date` field): `journal/journal-2026-W44.ord:12, 2026-10-29`. Separate what the notes say from what you infer. When notes conflict, show both with their dates; the newer one usually wins, and say so.
 5. **Report an empty result plainly**, with what you searched: "Nothing on X: searched `#ACME`, 'datamodell' and 'data model'." Don't fill gaps with general knowledge about the client.
 
-**Project status:** read the `+project` node, its open tasks (`query("#ACME +task ([ ] | [-])")`), and its recent changes (`history` on the files it's in). Lead with where things stand, then open tasks, then what is stale. Flag an `active` project with nothing new for 30 days or more, and a `closed` one with open tasks.
+**What changed.** Since one line is one node, a commit's diff is a list of what changed: `- [ ] Send mapping draft` and `+ [x] Send mapping draft` is a task done, an added line is a new note, and a changed `due` is a moved date. For "what happened on ACME this week" or "what did I close yesterday", run `history` on the files the project's nodes are in (from `query("#ACME")`), newest first, up to the first commit older than the period (raise `limit` when needed), then `show_commit` on the commits in it. Each change then comes with its exact date. Answer from the diff lines, citing the commit.
+
+**Project status:** read the `+project` node, its open tasks (`query("#ACME +task ([ ] | [-])")`), and its recent changes (`history` and `show_commit`, as above). Lead with where things stand, then open tasks, then what is stale. Flag an `active` project with nothing new for 30 days or more, and a `closed` one with open tasks.
 
 Quiet stretches are normal: an empty day or a project with no news is not a problem. Say what you found and move on.
 
@@ -154,6 +158,7 @@ Quiet stretches are normal: an empty day or a project with no news is not a prob
 - **Open means actionable:** `[ ]` and `[-]`, `query("+task ([ ] | [-])")`. Say that's the filter. Waiting (`[?]`, `query("+task [?]")`), someday (`[s]`) and dropped (`[~]`) are left out unless asked for. Overdue means a `due` before today on an open task: `query("+task ([ ] | [-]) =($exists(due) and due < $today())")`.
 - **Presenting:** group by project, most urgent first: overdue, due today, due soon, undated last. Give honest counts ("14 open, 6 waiting, 3 overdue") and say when the list is cut. Flag overdue tasks and tasks with no project once, without comment on the size of the backlog.
 - **Changing:** done `[x]`, started `[-]`, waiting `[?]`, someday `[s]`, dropped `[~]`; a new due date edits the `due` value. Resolve the exact task first, and ask when the reference fits several. For more than three changes, list them before committing them all in one commit.
+- **A change is one line.** Find the task with `query` (`query("+task ([ ] | [-]) mapping draft")`), then change it with a `str_replace` of that hit's text, without reading the file: `old_string:"[ ] Send mapping draft to Anna #ACME"`, `new_string:"[x] Send mapping draft to Anna #ACME"`. Leading tabs aren't needed; the string only has to be unique in the file, and a non-unique or missing one fails and writes nothing. Keep everything else on the line as it is.
 
 ## Meetings
 
@@ -167,7 +172,7 @@ Quiet stretches are normal: an empty day or a project with no news is not a prob
 Lessons about NOTES and pen. Ord's own are in the `ord` skill. Add one here, with its date, when something goes wrong in a way the rules above didn't prevent.
 
 - `search_md` is literal, not a regex: `+task` finds the text `+task`, so `search_md("[ ] ")` and `search_md("+task")` are two different lists. For task lists use `query("+task ![x]")`. (2026-11-03)
-- NOTES's journal files have two layouts: some weeks have a week node with the days under it, some have the days at the top. `find_day` follows each file's layout in what it proposes; don't tidy them unasked. (2026-11-04)
+- NOTES's journal files have two layouts: some weeks have a week node with the days under it, some have the days at the top. Appending by `^journal-…` ID works in both, and `find_day` follows each file's layout in what it proposes; don't tidy them unasked. (2026-11-04)
 - A tag in a field value is text: `notify:: #proj-acme` is the Slack channel's name, not a tag. (2026-11-03)
 
 ## Stash
