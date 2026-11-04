@@ -89,10 +89,10 @@ Count off-screen work a chat mentions ("I did the workshop", "attached the files
 
 `psu-vaimo/NOTES` holds the user's project facts and notes, in Ord. Read it once per run, in Step 1, through the pen skill (layout in pen's "Notes in NOTES").
 
-- **Access**: pen's `overview`, `read_md` and `search_md`. If pen isn't available, read NOTES through pen's git fallback. If that fails too, say so in one line, mark plans "plan ?", and continue without the project facts and the issue mapping.
+- **Access**: pen's `overview`, `read_md`, `query` and `search_md`. If pen isn't available, read NOTES through pen's git fallback. If that fails too, say so in one line, mark plans "plan ?", and continue without the project facts and the issue mapping.
 Find everything by type, field and id as pen's "Notes in NOTES" says, never by file name.
 
-- **Project facts**: each project is a `+project` node (`search_md("+project")`) carrying `key` (Jira project key), `planned` and optionally `start` and `end` (the plan, see the jira skill's "Planned time"). The project code may differ from the Jira key, so match on `key`.
+- **Project facts**: each project is a `+project` node (`query("+project")`) carrying `key` (Jira project key), `planned` and optionally `start` and `end` (the plan, see the jira skill's "Planned time"). The project code may differ from the Jira key, so match on `key`.
 - **Issue mapping**: the node `^issue-mapping` maps common tasks and meetings to Jira issues. It is the user's own routing, so it beats every other matching rule below.
 - **Internal tickets**: the node `^internal-tickets` lists the internal tickets by kind of work, the defaults for AI tooling work, and tickets never to use.
 

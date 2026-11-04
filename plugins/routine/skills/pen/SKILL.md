@@ -19,6 +19,8 @@ pen edits text files in GitHub repositories: Ord (preferred) and markdown (`.md`
 - `read_md` returns exact text, blob SHA, and an outline (headings, or Ord nodes with children) with line ranges. Batch with `paths:[...]` (up to 20) instead of one call per file. For a long file, `offset_lines` starts at a line; `max_bytes` caps the call.
 - `list_md` lists files with blob SHAs. Use `outline:true` on a narrowed listing (40 files at most) to see sections without reading. `path_prefix` is a folder (`"docs"` means `docs/…`).
 - `search_md(query)` finds literal text (not regex) across text files and returns path, line number and the line. Case-insensitive unless `case_sensitive:true`. It scans up to 400 files; narrow with `path_prefix`. Use it to find a phrase, name, `^id` or `[[link]]` instead of reading files hoping to find it.
+- `query(query)` runs an Ord query over an Ord workspace and returns the matching nodes with path and line: `+task ([ ] | [-]) #ACME`, `+meeting [date:: 2026-10-23]`, `[key:: ACMEPIM]`, `@^stash` (the node with that ID), `=(due < $today())`. Use it to find nodes by what they are; use `search_md` for words and phrases. Plain words in a query match node labels only.
+- `get_or_create_day(date)` returns a journal day node by its date, and creates it, with its week or month node and file when needed, in one commit when it is missing.
 - `check_links()` lists relative links that point at nothing. `check_links(target)` lists every link pointing at a file or folder, with the full line.
 - `history` and `show_commit` answer who changed what and when.
 
@@ -44,8 +46,8 @@ How to write Ord is in the `ord` skill only: load it before writing Ord, and don
 
 - In `str_replace`, include the leading tabs in both strings, and indent new lines like their siblings. Prefer `edit_section` or `move_node`, which indent for you.
 - Adding to a node: `edit_section` with `mode:"append"` and unindented `content` puts the lines last under it, at the right depth, even when the node has no children yet.
-- To add something for today in a workspace with a journal, find the day node by its id with `search_md("^journal-2026-10-22")` and address it, e.g. `heading:"^journal-2026-10-22"`. If it doesn't exist yet, find its week (`^journal-2026-W43`) or month (`^journal-2026-10`) node the same way and add the day there in date order, labelled like the day nodes around it. If that is missing too, create the file as the workspace's `journal::` setting says (`file::` week, month or year, `folder::`), named like the existing journal files.
-- Commit results warn, without blocking, when an edit introduces mixed tabs and spaces, a line more than one level deeper than its parent, or a `note::`/`[note:: …]` field. Fix it in a follow-up commit.
+- To add something to a day in a workspace with a journal, call `get_or_create_day(date)`, then `edit_section` with `heading:"^journal-2026-10-22"` and `mode:"append"`. Never make day, week or month nodes by hand. To only read a day, use `query("@^journal-2026-10-22")`, which doesn't create it.
+- Commit results warn, without blocking, when an edit introduces mixed tabs and spaces, a line more than one level deeper than its parent, or a `note::`/`[note:: …]` field, and list the Ord diagnostics the edit added: references that don't resolve or are ambiguous, duplicate IDs, a second state or ID on a node, unknown settings on definitions. Fix what you caused in a follow-up commit.
 
 ## Repo conventions
 
@@ -57,12 +59,12 @@ How to write Ord is in the `ord` skill only: load it before writing Ord, and don
 
 All note taking goes through this skill, into `psu-vaimo/NOTES`, in Ord. That covers meeting notes, decisions, tasks, open questions, contacts, project facts, daily plans and captures. Never write notes anywhere else: not a project repo, local files or memory. If the pen connector isn't available, use the git fallback below.
 
-**Find things by what they are, never by file name.** The user moves nodes between files and folders freely, so no skill assumes a file name, folder or file-per-anything layout. Find a node with `search_md`, which returns the path and line, then `read_md` that file and edit by the node's `^id` or text:
+**Find things by what they are, never by file name.** The user moves nodes between files and folders freely, so no skill assumes a file name, folder or file-per-anything layout. Find a node with `query`, which returns the path and line, then `read_md` that file and edit by the node's `^id` or text. Use `search_md` for words and phrases:
 
-- **By type:** `+project`, `+task`, `+meeting`, `+issue`, `+note`. `Ord.workspace` defines the types, their fields and the journal settings.
-- **By field value:** `key:: ACMEPIM`, `status:: active`, `date:: 2026-10-23` (matches both the field line and the inline `[date:: 2026-10-23]`).
-- **By tag:** `#ACME` for everything about a project.
-- **By id:** `^journal-2026-10-22` for a day, `^journal-2026-W43` for a week, `^stash` for the stash, `^issue-mapping` for the user's rules that route recurring tasks and meetings to Jira issues, `^internal-tickets` for the internal tickets for work that isn't for a client and isn't in the mapping.
+- **By type:** `query("+project")`, `+task`, `+meeting`, `+issue`, `+note`. `Ord.workspace` defines the types, their fields and the journal settings.
+- **By field value:** `query("[key:: ACMEPIM]")`, `[status:: active]`, `[date:: 2026-10-23]` (field lines and inline fields alike).
+- **By tag:** `query("#ACME")` for everything about a project, tagged or with `project:: ACME`.
+- **By id:** `query("@^stash")`. IDs in use: `^journal-2026-10-22` for a day, `^journal-2026-W43` for a week, `^stash` for the stash, `^issue-mapping` for the user's rules that route recurring tasks and meetings to Jira issues, `^internal-tickets` for the internal tickets for work that isn't for a client and isn't in the mapping.
 
 If a search finds nothing, the node doesn't exist yet: say so, and create it only when the work needs it. Read a node before adding to it. Project codes, clients, Jira keys and people are only in NOTES; look them up there, the skills only use placeholders.
 
@@ -137,34 +139,35 @@ A plain line is a fine result; don't tag for the sake of it. Don't invent types:
 
 Answer from NOTES, with sources. Read-only.
 
-1. **Resolve the anchor first:** the project's tag, a type, a day's `^journal-…` ID, a person's name. Search by it, then fall back to words.
-2. **`search_md` is literal text over every line**, children included, ignoring case. Try several phrasings and languages, and the client's own words. Narrow with `path_prefix` when the results are many.
+1. **Resolve the anchor first** and find it with `query`: the project's tag, a type, a day's `^journal-…` ID, as in `query("#ACME +task")` or `query("+meeting [date:: 2026-10-23]")`. Then fall back to words.
+2. **For words, use `search_md`**: literal text over every line, children included, ignoring case. Try several phrasings and languages, and the client's own words. Narrow with `path_prefix` when the results are many.
 3. **Read before answering.** Read the hits' files, or the nodes around them, before answering a question about content. A matching line is not an answer.
 4. **Cite** each claim with its file and line and its date (from the day node it sits under, or its `date` field): `journal/journal-2026-W44.ord:12, 2026-10-29`. Separate what the notes say from what you infer. When notes conflict, show both with their dates; the newer one usually wins, and say so.
 5. **Report an empty result plainly**, with what you searched: "Nothing on X: searched `#ACME`, 'datamodell' and 'data model'." Don't fill gaps with general knowledge about the client.
 
-**Project status:** read the `+project` node, its open tasks (`#ACME` with `[ ]` or `[-]`), and its recent changes (`history` on the files it's in). Lead with where things stand, then open tasks, then what is stale. Flag an `active` project with nothing new for 30 days or more, and a `closed` one with open tasks.
+**Project status:** read the `+project` node, its open tasks (`query("#ACME +task ([ ] | [-])")`), and its recent changes (`history` on the files it's in). Lead with where things stand, then open tasks, then what is stale. Flag an `active` project with nothing new for 30 days or more, and a `closed` one with open tasks.
 
 Quiet stretches are normal: an empty day or a project with no news is not a problem. Say what you found and move on.
 
 ## Tasks
 
-- **Open means actionable:** `[ ]` and `[-]`. Say that's the filter. Waiting (`[?]`), someday (`[s]`) and dropped (`[~]`) are left out unless asked for. Overdue means a `due` before today on an open task.
+- **Open means actionable:** `[ ]` and `[-]`, `query("+task ([ ] | [-])")`. Say that's the filter. Waiting (`[?]`, `query("+task [?]")`), someday (`[s]`) and dropped (`[~]`) are left out unless asked for. Overdue means a `due` before today on an open task: `query("+task ([ ] | [-]) =($exists(due) and due < $today())")`.
 - **Presenting:** group by project, most urgent first: overdue, due today, due soon, undated last. Give honest counts ("14 open, 6 waiting, 3 overdue") and say when the list is cut. Flag overdue tasks and tasks with no project once, without comment on the size of the backlog.
 - **Changing:** done `[x]`, started `[-]`, waiting `[?]`, someday `[s]`, dropped `[~]`; a new due date edits the `due` value. Resolve the exact task first, and ask when the reference fits several. For more than three changes, list them before committing them all in one commit.
 
 ## Meetings
 
-- **Find the meeting first:** search `+meeting` with its date (`date:: 2026-10-23`) or its title. Add notes to the meeting node that exists; a second node for the same meeting splits the notes.
+- **Find the meeting first:** `query("+meeting [date:: 2026-10-23]")`, or its title. Add notes to the meeting node that exists; a second node for the same meeting splits the notes.
 - **Notes** go as children of the meeting node, one line per topic with its points nested under it. Keep the user's words and languages, as in "Capturing".
 - **Actions** become `[ ] … #ACME +task` lines nested under their topic. An owner other than the user goes in the text. With more than a couple of actions, show them and confirm before writing: a commitment put on the wrong person is worse than a missing one.
-- **Prep:** earlier meetings with the same title, open tasks for the project, and `#discuss` lines that name an attendee. Lead with what is unresolved.
+- **Prep:** earlier meetings with the same title, open tasks for the project (`query("#ACME +task ([ ] | [-])")`), and `#discuss` lines that name an attendee (`query("#discuss Anna")`). Lead with what is unresolved.
 
 ## Gotchas
 
 Lessons about NOTES and pen. Ord's own are in the `ord` skill. Add one here, with its date, when something goes wrong in a way the rules above didn't prevent.
 
-- `search_md` is literal, not a regex: `+task` finds the text `+task`, so `search_md("[ ] ")` and `search_md("+task")` are two different lists. (2026-11-03)
+- `search_md` is literal, not a regex: `+task` finds the text `+task`, so `search_md("[ ] ")` and `search_md("+task")` are two different lists. For task lists use `query("+task ![x]")`. (2026-11-03)
+- NOTES's journal files have two layouts: some weeks have a week node with the days under it, some have the days at the top. `get_or_create_day` follows each file's layout; don't tidy them unasked. (2026-11-04)
 - A tag in a field value is text: `notify:: #proj-acme` is the Slack channel's name, not a tag. (2026-11-03)
 
 ## Stash
@@ -172,7 +175,7 @@ Lessons about NOTES and pen. Ord's own are in the `ord` skill. Add one here, wit
 Work that is interrupted, paused or has to continue another time goes to the stash in NOTES, so a later session can pick it up.
 
 - When a session stops before the work is done, suggest stashing it. The user can also ask, e.g. "stash this".
-- The stash is the node `Stash ^stash`, wherever it sits; find its file with `search_md("^stash")`. Add each item with `edit_section` append on `heading:"^stash"`, as one node `YYYY-MM-DD topic`, plus the project tag (`#ACME`) when the project is clear. Children say where it stopped, what is done, the open questions and the next step, enough for a session with no other context.
+- The stash is the node `Stash ^stash`, wherever it sits; find it with `query("@^stash")`. Add each item with `edit_section` append on `heading:"^stash"`, as one node `YYYY-MM-DD topic`, plus the project tag (`#ACME`) when the project is clear. Children say where it stopped, what is done, the open questions and the next step, enough for a session with no other context.
 - Lifting an item: when the work is picked up, delete its node if it is finished in that session, otherwise move it where it belongs with `move_node`, e.g. to the project's Tasks or today's day node. A lifted item never stays in the stash.
 - Commit messages: `stash: <topic>` and `stash: lift <topic>`.
 
@@ -181,7 +184,7 @@ Work that is interrupted, paused or has to continue another time goes to the sta
 When the pen connector isn't connected, work on a git clone of `psu-vaimo/NOTES` instead. Say so in one line, then follow every other rule in this skill: Ord, finding by type, field and id, index updates, one commit per change, the commit message style.
 
 - Use an existing clone if the session has one, otherwise `git clone https://github.com/psu-vaimo/NOTES`. Pull before editing.
-- `overview` is the root index, if any, plus `git ls-files`. `read_md` is reading the file, `search_md` is `grep -rn`, `history` is `git log`.
+- `overview` is the root index, if any, plus `git ls-files`. `read_md` is reading the file, `search_md` is `grep -rn`, `query` is the Ordlang CLI's `ord query '<query>' .`, `history` is `git log`. Make missing day nodes by hand, as the `ord` skill's recipes describe.
 - Edit only the lines the change needs, with tabs for indentation, as `str_replace` would. Check that no line mixes tabs and spaces or sits more than one level deeper than its parent.
 - Commit all edits of one change in one commit, then push. Push to the branch the session assigns, otherwise to `main`. If the push is rejected, pull with rebase and push again.
 - If git can't reach the repo either, show the Ord lines that would have been written and stop.
