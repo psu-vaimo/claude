@@ -20,7 +20,7 @@ pen edits text files in GitHub repositories: Ord (preferred) and markdown (`.md`
 - `list_md` lists files with blob SHAs. Use `outline:true` on a narrowed listing (40 files at most) to see sections without reading. `path_prefix` is a folder (`"docs"` means `docs/…`).
 - `search_md(query)` finds literal text (not regex) across text files and returns path, line number and the line. Case-insensitive unless `case_sensitive:true`. It scans up to 400 files; narrow with `path_prefix`. Use it to find a phrase, name, `^id` or `[[link]]` instead of reading files hoping to find it.
 - `query(query)` runs an Ord query over an Ord workspace and returns the matching nodes with path and line: `+task ([ ] | [-]) #ACME`, `+meeting [date:: 2026-10-23]`, `[key:: ACMEPIM]`, `@^stash` (the node with that ID), `=(due < $today())`. Use it to find nodes by what they are; use `search_md` for words and phrases. Plain words in a query match node labels only.
-- `get_or_create_day(date)` returns a journal day node by its date, and creates it, with its week or month node and file when needed, in one commit when it is missing.
+- `find_day(date)` returns a journal day node by its date. It never writes: when the day is missing, it returns the edit that adds it, with its label and its place, and a missing week or month node or file too, ready for `commit_edits`.
 - `check_links()` lists relative links that point at nothing. `check_links(target)` lists every link pointing at a file or folder, with the full line.
 - `history` and `show_commit` answer who changed what and when.
 
@@ -46,7 +46,7 @@ How to write Ord is in the `ord` skill only: load it before writing Ord, and don
 
 - In `str_replace`, include the leading tabs in both strings, and indent new lines like their siblings. Prefer `edit_section` or `move_node`, which indent for you.
 - Adding to a node: `edit_section` with `mode:"append"` and unindented `content` puts the lines last under it, at the right depth, even when the node has no children yet.
-- To add something to a day in a workspace with a journal, call `get_or_create_day(date)`, then `edit_section` with `heading:"^journal-2026-10-22"` and `mode:"append"`. Never make day, week or month nodes by hand. To only read a day, use `query("@^journal-2026-10-22")`, which doesn't create it.
+- To add something to a day in a workspace with a journal, call `find_day(date)`. If the day exists, add to it with `edit_section`, `heading:"^journal-2026-10-22"` and `mode:"append"`. If it doesn't, pass the edit `find_day` returned to `commit_edits` as it is, first in the same call, then add under the day with `edit_section` on its `^journal-…` ID. Don't invent day, week or month labels or placement yourself. To only read a day, `find_day` is enough; it changes nothing.
 - Commit results warn, without blocking, when an edit introduces mixed tabs and spaces, a line more than one level deeper than its parent, or a `note::`/`[note:: …]` field, and list the Ord diagnostics the edit added: references that don't resolve or are ambiguous, duplicate IDs, a second state or ID on a node, unknown settings on definitions. Fix what you caused in a follow-up commit.
 
 ## Repo conventions
@@ -167,7 +167,7 @@ Quiet stretches are normal: an empty day or a project with no news is not a prob
 Lessons about NOTES and pen. Ord's own are in the `ord` skill. Add one here, with its date, when something goes wrong in a way the rules above didn't prevent.
 
 - `search_md` is literal, not a regex: `+task` finds the text `+task`, so `search_md("[ ] ")` and `search_md("+task")` are two different lists. For task lists use `query("+task ![x]")`. (2026-11-03)
-- NOTES's journal files have two layouts: some weeks have a week node with the days under it, some have the days at the top. `get_or_create_day` follows each file's layout; don't tidy them unasked. (2026-11-04)
+- NOTES's journal files have two layouts: some weeks have a week node with the days under it, some have the days at the top. `find_day` follows each file's layout in what it proposes; don't tidy them unasked. (2026-11-04)
 - A tag in a field value is text: `notify:: #proj-acme` is the Slack channel's name, not a tag. (2026-11-03)
 
 ## Stash

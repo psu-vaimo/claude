@@ -76,7 +76,7 @@ From the issues the user touched today, propose the remaining status changes (In
 
 - Collect tomorrow's meetings, open NOTES tasks due tomorrow or still open from today, and workable Jira issues with the most urgency (due date, client waiting, planned time in NOTES not yet used).
 - Propose a short plan: meetings, then up to five priorities. Keep it realistic against free time in the calendar.
-- After the user's go-ahead, have pen write it under tomorrow's day node (pen's `get_or_create_day`) as a "Plan" node with the priorities as children, mirroring existing tasks (`@ label`, pen's "Where things go") instead of duplicating them. Don't add IDs to the plan or its children.
+- After the user's go-ahead, have pen write it under tomorrow's day node (found or created as pen's `find_day` says, in the same commit) as a "Plan" node with the priorities as children, mirroring existing tasks (`@ label`, pen's "Where things go") instead of duplicating them. Don't add IDs to the plan or its children.
 
 ## Output
 
