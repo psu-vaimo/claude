@@ -1,4 +1,4 @@
 # The LLM guide the ord skill is copied from. Change it only with scripts/sync-ord-guide.mjs.
 repo: ordlang/ord
-commit: 8525790b8a9c199ba602f573a0b6f2eb73335375
+commit: de78a51bfa4af1e0dd7efc67419bebc33c16b210
 version: 0.6.0-draft

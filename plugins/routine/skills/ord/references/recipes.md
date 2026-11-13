@@ -7,7 +7,7 @@ Worked examples for common requests. Indentation is one tab per level.
 Create `Ord.workspace` at the folder's root. By convention it holds the definitions.
 
 ```
-Task +type-def
+Task +ord-type
 	name:: task
 	color:: project
 	checkbox:: true
@@ -20,32 +20,32 @@ Task +type-def
 			options:: +project
 			tags:: true
 		late:: =($exists(due) and due < $today() and _state != "done")
-Person +type-def
+Person +ord-type
 	name:: person
 	fields::
-		_id:: auto $slug(_label)
+		_id:: ~$slug(_label)
 		email::
 		phone::
-Project +type-def
+Project +ord-type
 	name:: project
 	color:: purple
 	fields::
 		status::
 			options:: active; paused; closed
-		open:: =($count(_children[("task" in _type) and _state != "done"]))
-Issue +type-def
+		open:: =($count(_children[("task" in _types) and _state != "done"]))
+Issue +ord-type
 	name:: issue
 	fields::
 		issue type::
 			options:: bug; feature
 			tags:: true
-Urgent +tag-def
+Urgent +ord-tag
 	name:: urgent
 	color:: red
 ```
 
 - `issue type` takes its options as tags: `Login fails #bug +issue` has `issue type:: bug`, not the tag `bug`.
-- `project` takes projects as tags: `[ ] Call Anna #acme +task` refers to `ACME +project`.
+- `project` takes projects as tags: `[ ] Call Anna #apollo +task` refers to `Apollo +project`.
 - `owner:: Anna Smith` is a reference to the `+person` node `Anna Smith`.
 - Add a `.txt` file per topic.
 
@@ -58,7 +58,8 @@ Week 43, 2026 ^journal-2026-W43
 	Wednesday 21, 2026 ^journal-2026-10-21
 		Called the plumber
 	Thursday 22, 2026 ^journal-2026-10-22
-		[ ] Buy tiles [due:: 2026-10-24] +task
+		[ ] Buy tiles +task
+			due:: 2026-10-24
 		Meeting with Anna +meeting
 			Agreed on the kitchen layout
 			[ ] Send drawings to Anna +task
@@ -72,18 +73,19 @@ Week 43, 2026 ^journal-2026-W43
 ## Tasks
 
 ```
-[ ] Book electrician #urgent [due:: 2026-10-30] +task
+[ ] Book electrician #urgent +task
+	due:: 2026-10-30
 [-] Paint the hallway +task
 	owner:: Anna Smith
 	Second coat on Saturday
-[?] Quote from Ruukki #waiting-on +task
+[?] Quote from Acme #waiting-on +task
 [x] Order tiles for #home/kitchen +task
 [s] Build a sauna +task
 ```
 
 - Complete: `[ ]` to `[x]`. Start: `[-]`. Waiting: `[?]`. Custom: the type's marker (`[s]`).
 - Tags go in the text where they read naturally and stay part of the label. `#home/kitchen` is a nested tag: `? #home` finds it too.
-- A due date goes inline when short, as a field line when the node already has field lines.
+- A due date is a field line under the task, before its notes.
 - Notes about the task are child lines, not fields.
 - Open tasks anywhere: `? +task ![x]`.
 
@@ -100,7 +102,8 @@ Kitchen planning #home +meeting
 	Decisions
 		Keep the old cabinets #decision
 	Actions
-		[ ] Erik gets two quotes [due:: 2026-10-29] +task
+		[ ] Erik gets two quotes +task
+			due:: 2026-10-29
 			owner:: Erik Berg
 		[ ] Anna sends the drawings +task
 			owner:: Anna Smith
@@ -123,10 +126,10 @@ The task stays where it is. Write nothing under the mirror.
 ## A small database
 
 ```
-Ruukki AB +company
+Acme Corp +company
 	org-nr:: "556123-4567"
 Invoice 42 +invoice
-	client:: Ruukki AB
+	client:: Acme Corp
 	date:: 2026-10-15
 	Design work
 		amount:: 1000
@@ -161,7 +164,7 @@ Monstera
 When the same fields repeat, define the type and give it to the nodes, `Monstera +plant`:
 
 ```
-Plant +type-def
+Plant +ord-type
 	name:: plant
 	fields::
 		watered::

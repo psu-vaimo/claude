@@ -1,5 +1,5 @@
 ---
 type: regex
-pattern: '\[ \] .*#ACME.*\[due:: 2026-11-10\] \+task'
+pattern: '\[ \] .*#ACME.*\+task[ \t]*\n[ \t]+due:: 2026-11-10'
 match: contains
 ---

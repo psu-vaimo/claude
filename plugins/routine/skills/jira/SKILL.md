@@ -21,6 +21,7 @@ These come from the user and hold in every action:
 4. **The planned time in NOTES caps each project.** Each project's plan is on its `+project` node in NOTES (see "Planned time"). Don't propose logging that pushes a project over its plan without saying so.
 5. **Logging time on a New or To-do issue moves it forward.** After logging, if status is New, transition to To-do, then In progress. If To-do, transition to In progress. Read the available transitions with `jira_get_transitions` each time, since names differ between projects.
 6. **Confirm before writing.** Show what will be logged, commented or transitioned, then wait for "yes", "log it" or similar. Batch confirmations: one table, one go-ahead.
+7. **Absence comes from the calendar, not Jira.** Never read the absence ticket listed under `^internal-tickets` in NOTES (or search its worklogs) to find out when the user is away: it is too large. Look in Google Calendar for events titled "On leave", all-day or with a time, and treat those days or hours as leave.
 
 ## Ongoing projects and common tickets
 
