@@ -85,11 +85,13 @@ ACME +project
 	start:: 2026-09-01
 	end:: 2026-12-31
 	Meetings
-		Weekly sync 2026-10-23 #ACME [date:: 2026-10-23] +meeting
+		Weekly sync 2026-10-23 #ACME +meeting
+			date:: 2026-10-23
 			Data import moves to week 45
 	Decisions
 	Tasks
-		[ ] Send mapping draft to Anna #ACME [due:: 2026-10-26] +task
+		[ ] Send mapping draft to Anna #ACME +task
+			due:: 2026-10-26
 	Questions
 	Contacts
 ```
@@ -101,10 +103,10 @@ ACME +project
 **Where things go.**
 
 - Anything about one project goes under its `+project` node, in the matching section: meeting notes, decisions, tasks, questions, contacts, facts.
-- Day-bound things go under the day node in the journal: the daily plan, the day's meetings, captures, and tasks with no clear project (`[ ] Reply to Anna: invoice [due:: 2026-10-23] +task`).
-- A task is `[ ] label #ACME +task` with `[due:: …]`. Complete it with `[x]`.
+- Day-bound things go under the day node in the journal: the daily plan, the day's meetings, captures, and tasks with no clear project (`[ ] Reply to Anna: invoice +task` with `due:: 2026-10-23` on a field line under it).
+- A task is `[ ] label #ACME +task` with a `due:: …` field line under it. Complete it with `[x]`.
 - Every typed node (`+task`, `+meeting`, `+issue`, …) whose type has a `project` field gets the project tag, `#ACME`, wherever it sits, under the project node too. Leave it off when the project isn't clear: an untagged node can be tagged later, a wrongly tagged one shows up in the wrong project.
-- Prefer tags to fields where the field has `tags:: true`: `#ACME`, not `[project:: ACME]`. See the `ord` skill's "Tags over fields".
+- **Adding a field: a tag first, else a field line.** When the field has `tags:: true` in `Ord.workspace`, write the value as a tag: `#ACME`, not `project:: ACME`. See the `ord` skill's "Tags over fields". Otherwise write a field line under the node (`due:: 2026-10-26`, before its other children), never an inline field (`[due:: 2026-10-26]`), even for short values. This overrides the `ord` skill's "Inline or field line" in NOTES. Inline fields already in a file stay as they are: change their value where they are, don't move them.
 - To list a task or meeting under the day as well, mirror it on its own line, `@ Send mapping draft to Anna`, instead of copying it. To mention it in a sentence, link it: `[[Send mapping draft to Anna]]`.
 - Don't add `^id` to new nodes. Add one only when necessary, e.g. a link target whose label isn't unique. Journal nodes always get their `^journal-…` ID.
 - Commit messages name the project or the day: `ACME: notes from weekly sync 2026-10-23`, `journal: plan for 2026-10-24`.
@@ -121,7 +123,7 @@ From something the user said to the right line in the right place, with at most 
 |---|---|
 | an action: "I need to…", "remind me to…", starts with a verb | `[ ] … +task` |
 | a decision | a line under the project's Decisions |
-| an observation or fact worth keeping | a plain line under the project's section or the day node, or `… +note` with `[date:: …]` when it stands on its own |
+| an observation or fact worth keeping | a plain line under the project's section or the day node, or `… +note` with a `date:: …` field line when it stands on its own |
 | an open question | a line under the project's Questions, or `… #question` on the day node |
 | a proposal or "what if" | `… #idea` |
 | something to raise with someone | `… #discuss` with the person in the text |

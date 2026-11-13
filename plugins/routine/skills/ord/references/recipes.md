@@ -7,7 +7,7 @@ Worked examples for common requests. Indentation is one tab per level.
 Create `Ord.workspace` at the folder's root. By convention it holds the definitions.
 
 ```
-Task +type-def
+Task +ord-type
 	name:: task
 	color:: project
 	checkbox:: true
@@ -20,32 +20,32 @@ Task +type-def
 			options:: +project
 			tags:: true
 		late:: =($exists(due) and due < $today() and _state != "done")
-Person +type-def
+Person +ord-type
 	name:: person
 	fields::
-		_id:: auto $slug(_label)
+		_id:: ~$slug(_label)
 		email::
 		phone::
-Project +type-def
+Project +ord-type
 	name:: project
 	color:: purple
 	fields::
 		status::
 			options:: active; paused; closed
-		open:: =($count(_children[("task" in _type) and _state != "done"]))
-Issue +type-def
+		open:: =($count(_children[("task" in _types) and _state != "done"]))
+Issue +ord-type
 	name:: issue
 	fields::
 		issue type::
 			options:: bug; feature
 			tags:: true
-Urgent +tag-def
+Urgent +ord-tag
 	name:: urgent
 	color:: red
 ```
 
 - `issue type` takes its options as tags: `Login fails #bug +issue` has `issue type:: bug`, not the tag `bug`.
-- `project` takes projects as tags: `[ ] Call Anna #acme +task` refers to `ACME +project`.
+- `project` takes projects as tags: `[ ] Call Anna #apollo +task` refers to `Apollo +project`.
 - `owner:: Anna Smith` is a reference to the `+person` node `Anna Smith`.
 - Add a `.txt` file per topic.
 
@@ -76,7 +76,7 @@ Week 43, 2026 ^journal-2026-W43
 [-] Paint the hallway +task
 	owner:: Anna Smith
 	Second coat on Saturday
-[?] Quote from Ruukki #waiting-on +task
+[?] Quote from Acme #waiting-on +task
 [x] Order tiles for #home/kitchen +task
 [s] Build a sauna +task
 ```
@@ -123,10 +123,10 @@ The task stays where it is. Write nothing under the mirror.
 ## A small database
 
 ```
-Ruukki AB +company
+Acme Corp +company
 	org-nr:: "556123-4567"
 Invoice 42 +invoice
-	client:: Ruukki AB
+	client:: Acme Corp
 	date:: 2026-10-15
 	Design work
 		amount:: 1000
@@ -161,7 +161,7 @@ Monstera
 When the same fields repeat, define the type and give it to the nodes, `Monstera +plant`:
 
 ```
-Plant +type-def
+Plant +ord-type
 	name:: plant
 	fields::
 		watered::
