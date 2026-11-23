@@ -17,7 +17,7 @@ These come from the user and hold in every action:
 
 1. **Epics are context, not tasks.** Exclude `issuetype = Epic` from task lists. Use an issue's epic only to explain what it belongs to.
 2. **The user's tasks are assigned to them or unassigned.** Search both, within their ongoing projects only.
-3. **Only issues with remaining estimate are workable.** An issue with no remaining estimate (empty or 0) is not something to work or log on. Flag it instead of logging. Internal tickets (INTERNAL*) are the exception: they usually have no estimate and no weekly plan.
+3. **Remaining estimate never blocks a worklog.** Issues with remaining estimate are the ones to plan work on, but logging time on an issue with little or no remaining estimate is allowed. Log the full time, never cap it. Only when a log takes an issue more than 1 h past its remaining estimate, say so and propose an estimate notice (see "Estimate run out"). A smaller overrun, such as 30 min, gets no warning. Internal tickets (INTERNAL*) usually have no estimate and no plan, and get no notice.
 4. **The planned time in NOTES caps each project.** Each project's plan is on its `+project` node in NOTES (see "Planned time"). Don't propose logging that pushes a project over its plan without saying so.
 5. **Logging time on a New or To-do issue moves it forward.** After logging, if status is New, transition to To-do, then In progress. If To-do, transition to In progress. Read the available transitions with `jira_get_transitions` each time, since names differ between projects.
 6. **Confirm before writing.** Show what will be logged, commented or transitioned, then wait for "yes", "log it" or similar. Batch confirmations: one table, one go-ahead.
@@ -63,9 +63,9 @@ List each with one line saying what update seems needed. Ask before changing any
 ## Log time
 
 1. **Pick the ticket.** Client work goes to that client's ticket, never its Project Management ticket, which the user can't log on. Recurring work follows `^issue-mapping`, other internal work `^internal-tickets`, both in NOTES. If unsure, ask.
-2. **Check the issue.** Remaining estimate must be above zero. If the time to log exceeds it, say so and ask whether to log anyway or pick another issue.
-3. **Check the plan.** Sum the user's worklogs on the project over the plan's period (see "Planned time"), e.g. for a weekly plan
-   `project = KEY AND worklogAuthor = currentUser() AND worklogDate >= startOfWeek()`, then `jira_get_worklog` per issue, keeping only the user's entries inside the period. Show "logged / planned" with the period, e.g. "1h 30m / 2h today".
+2. **Check the issue.** Compare the time to log with the remaining estimate. It never stops the log. If the log goes more than 1 h past the remaining estimate, note it on the row and propose an estimate notice. Otherwise say nothing.
+3. **Check the plan**, as "Planned time" says: for `per day` and `per week` plans only from the 16th of the month, against the whole month. Sum the user's worklogs on the project over the period, e.g.
+   `project = KEY AND worklogAuthor = currentUser() AND worklogDate >= startOfMonth()`, then `jira_get_worklog` per issue, keeping only the user's entries inside the period. Show "logged / planned" with the period, e.g. "38h / 42h in November".
 4. **Show and confirm.** One row per worklog: key, time, start, comment, then the status change it will trigger under rule 5.
 5. **Write.** `jira_add_worklog` with `time_spent` in Jira format (`1h 30m`), `started` as local time with offset (get it from `user_time_v0`, e.g. `2026-10-22T09:00:00.000+0200`), and the comment. Avoid underscores in comments, the connector mangles them. Then apply rule 5 transitions.
 6. **Report** what was written in a short table. The connector can't edit or delete worklogs, so tell the user which entry to fix by hand if a number was wrong.
@@ -82,7 +82,13 @@ The plan for each project is on its `+project` node in NOTES, read through pen. 
   - `20h total`: the whole project, from `start` to `end`.
 - `start::`, `end::` (optional, `YYYY-MM-DD`, both inclusive): when the plan applies. Without `start` the plan has always applied. Without `end` it has no end date.
 
-The room left on a date is the planned amount minus what the user has logged on the project in that period: that day for `per day`, that ISO week for `per week`, and from `start` (or ever) up to the date for `total` (`project = KEY AND worklogAuthor = currentUser() AND worklogDate >= "START"`). A date before `start` or after `end` has no room: flag the time as "outside plan dates".
+Never judge a single day's logging against a `per day` or `per week` plan. Judge it against the month:
+
+- **Month plan**: `per day` times the working days in the calendar month, `per week` times the working days divided by 5. Count only working days inside `start`–`end`.
+- **When**: only from the 16th of the month. Before that, skip the plan check for these plans (still flag "outside plan dates").
+- **Room left** on a date: the month plan minus what the user has logged on the project from the first of the month (or `start`) up to the date (`project = KEY AND worklogAuthor = currentUser() AND worklogDate >= startOfMonth()`).
+
+For `total` the room left is the planned amount minus what the user has logged from `start` (or ever) up to the date (`project = KEY AND worklogAuthor = currentUser() AND worklogDate >= "START"`). A date before `start` or after `end` has no room: flag the time as "outside plan dates".
 
 - A bare number such as `planned:: 120` has no unit or period. Don't guess. Ask once what it means, use the answer, and have pen rewrite the field in the form above.
 - If the user gives a different plan in the conversation, use it for this run and offer to have pen update `planned::`.
@@ -90,7 +96,7 @@ The room left on a date is the planned amount minus what the user has logged on 
 
 ## Estimate run out
 
-When a client issue has no remaining estimate, or reaches 0 h with a worklog, tell the people who can raise it:
+When a worklog takes a client issue more than 1 h past its remaining estimate, tell the people who can raise it. A smaller overrun gets no notice. The notice never holds back the worklog:
 
 1. **Recipient.** Read `notify::` on the project in NOTES through pen: a Slack user (`@name`) or channel (`#channel`). If it's missing, ask once and have pen write it there.
 2. **Draft** one short Slack message in the user's voice, in the language the project uses: issue key and summary, time spent against the original estimate, what work is still to come, and the ask (raise the estimate or point to another issue). One message per recipient, listing every issue that ran out.

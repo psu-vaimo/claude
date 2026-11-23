@@ -1,6 +1,6 @@
 ---
 name: worklog
-description: Rebuild the user's working day from Claude chats, Google Calendar, Gmail, Slack, GitHub, the NOTES repo and Jira, match every block of work to a real Jira issue the user is allowed to log on (assigned to them or unassigned, not an epic, with remaining estimate, inside the project's planned time in NOTES), show exactly what will be logged, then log it and move the issues to In progress. Use this whenever the user says "/worklog", asks what to log, wants to log time, fill the timesheet, book hours, or asks "how much time did I spend on X", even casually ("log today", "do my hours"). The daily skill runs it as part of the end of day. Start right away.
+description: Rebuild the user's working day from Claude chats, Google Calendar, Gmail, Slack, GitHub, the NOTES repo and Jira, match every block of work to a real Jira issue the user is allowed to log on (assigned to them or unassigned, not an epic, inside the project's planned time in NOTES), show exactly what will be logged, then log it and move the issues to In progress. Use this whenever the user says "/worklog", asks what to log, wants to log time, fill the timesheet, book hours, or asks "how much time did I spend on X", even casually ("log today", "do my hours"). The daily skill runs it as part of the end of day. Start right away.
 ---
 
 # Worklog
@@ -36,7 +36,7 @@ Take the date from system context. Use the calendar's time zone for local time.
 Search narrowly by date. Never read whole inboxes or channels. Never quote message contents, a reference like "#proj-x 14:05" is enough. Run independent lookups in parallel.
 
 1. **Already logged**: `jira_search` with `worklogAuthor = currentUser() AND worklogDate = "YYYY-MM-DD"`, then `jira_get_worklog` per issue, keep only the user's entries for the date.
-2. **Plan so far** (for the plan check): for each project with a plan, the user's minutes over the plan's period up to the date, as the jira skill's "Planned time" describes: `worklogAuthor = currentUser() AND worklogDate >= startOfWeek() AND worklogDate <= "YYYY-MM-DD"` covers `per day` and `per week` plans; for `total` plans use `project = KEY AND worklogAuthor = currentUser() AND worklogDate >= "START"`.
+2. **Plan so far** (for the plan check): for each project with a plan, the user's minutes over the plan's period up to the date, as the jira skill's "Planned time" describes. For `per day` and `per week` plans, only from the 16th of the month: `worklogAuthor = currentUser() AND worklogDate >= startOfMonth() AND worklogDate <= "YYYY-MM-DD"`. Before the 16th, skip it. For `total` plans use `project = KEY AND worklogAuthor = currentUser() AND worklogDate >= "START"`.
 3. **Claude chats**: `recent_chats` around the date with a few hours' margin (times are UTC), page until covered. Count the current chat from your own view. If a chat already holds an estimate for this date, reuse it and mark it "estimated in chat".
 4. **Calendar** (Google Calendar): events for the date with time, title, attendee domains, response status, attached notes.
 5. **Jira activity**: `issue in updatedBy(currentUser(), "YYYY-MM-DD", "YYYY-MM-DD+1")` with changelog, keep only the user's own changes and comments. Fallback: `(assignee = currentUser() OR reporter = currentUser()) AND updated >= "YYYY-MM-DD"`, filter changelog by author.
@@ -105,7 +105,6 @@ A client issue can take time only if **all** hold:
 - assigned to the user, or unassigned,
 - not an Epic (epics are context, use them to find the right child issue),
 - not Done,
-- remaining estimate > 0,
 - the project still has room in its plan on the date (see below),
 - not a Project Management ticket.
 
@@ -113,7 +112,7 @@ Fetch candidates once per project the evidence points to, never across all of Ji
 
 ```
 project = KEY AND (assignee = currentUser() OR assignee is EMPTY)
-AND issuetype != Epic AND statusCategory != Done AND remainingEstimate > 0
+AND issuetype != Epic AND statusCategory != Done
 ```
 
 Fields: `summary,status,assignee,parent,timeestimate,timeoriginalestimate`.
@@ -135,12 +134,12 @@ Client work always stays on a client issue, never on an internal one.
 
 For each proposed row:
 
-- **Remaining estimate**: if the logged time would exceed the issue's remaining estimate, cap it at the remaining time and move the excess to Unmatched with "estimate exhausted". Every client issue that is at 0 h, or reaches 0 h with this log, gets an estimate notice (jira skill, "Estimate run out").
-- **Plan**: the planned time is the `planned::` field, with optional `start::` and `end::`, on the project's `+project` node in NOTES (see "The NOTES repo"). Tempo Planning is never reachable. Read and apply it as the jira skill's "Planned time" says: compare the plan against "plan so far" + today's proposal. If over, cap at the plan and move the excess to Unmatched with "over plan". If the date is outside `start`–`end`, move it all to Unmatched with "outside plan dates". If `planned::` is a bare number, ask what it means before the plan check. If NOTES can't be reached or the project has no `planned::`, show "plan ?" on the row and continue, do not block.
+- **Remaining estimate**: never cap or move time because of it. Prefer issues with remaining estimate when several fit, but log the full time on the best match. Only if a row takes a client issue more than 1 h past its remaining estimate, add a Checks line and an estimate notice (jira skill, "Estimate run out"). A smaller overrun, such as 30 min on an issue at 0 h, gets no warning.
+- **Plan**: the planned time is the `planned::` field, with optional `start::` and `end::`, on the project's `+project` node in NOTES (see "The NOTES repo"). Tempo Planning is never reachable. Read and apply it as the jira skill's "Planned time" says. Never compare one day against a `per day` or `per week` plan. For those, check only from the 16th of the month, comparing the month plan against "plan so far" + today's proposal. If over, cap at the plan and move the excess to Unmatched with "over plan". If the date is outside `start`–`end`, move it all to Unmatched with "outside plan dates". If `planned::` is a bare number, ask what it means before the plan check. If NOTES can't be reached or the project has no `planned::`, show "plan ?" on the row and continue, do not block.
 
 ### Internal work
 
-Work that is not for a client goes to the issue the issue mapping names. If it has no entry, use `^internal-tickets` in NOTES (read only when a block is internal). If a block fits nothing there, propose the closest ticket with "?". If an internal ticket would get less than 30 min, fold it into the nearest related internal row rather than rounding it up. Tooling work done for one client's delivery goes to that client. Internal tickets are exempt from the remaining-estimate rule and the weekly plan check, they usually have no estimate. They still must not be epics or Done.
+Work that is not for a client goes to the issue the issue mapping names. If it has no entry, use `^internal-tickets` in NOTES (read only when a block is internal). If a block fits nothing there, propose the closest ticket with "?". If an internal ticket would get less than 30 min, fold it into the nearest related internal row rather than rounding it up. Tooling work done for one client's delivery goes to that client. Internal tickets are exempt from the remaining-estimate notice and the plan check, they usually have no estimate. They still must not be epics or Done.
 
 ## Step 5: Round and fill
 
@@ -168,7 +167,7 @@ Already logged today: list or "none".
 Unaccounted: x h y min.
 
 **Checks** (one line per issue where it matters):
-ACME-142: remaining 6 h → 4 h 30 min after logging. ACME plan 10h per week, used 7h, after logging 8h 30m.
+ACME-142: remaining 6 h → 4 h 30 min after logging. ACME plan 10h per week, October 44h, used 38h, after logging 39h 30m (shown from the 16th only).
 
 **Evidence** (one row per block, unrounded):
 
@@ -178,7 +177,7 @@ ACME-142: remaining 6 h → 4 h 30 min after logging. ACME plan 10h per week, us
 | Slack #proj-acme 11:10-11:20 | ACME-142 | 10 | loose trace, confirm |
 | Meeting: ACME weekly 10:00-10:30 | ACME-150 | 30 | issue mapping |
 
-**Unmatched**: blocks with no loggable issue, with the reason (no estimate, over plan, outside plan dates, no open issue, attended?).
+**Unmatched**: blocks with no loggable issue, with the reason (over plan, outside plan dates, no open issue, attended?).
 
 **Questions**: only what blocks logging, at most two, use `ask_user_input_v0` when available. Typical: an unmatched block over 15 min, an "attended?" meeting. Everything marked "?" is a proposal the user can just accept.
 
@@ -195,4 +194,4 @@ Per row:
 
 Worklog comments: write identifiers without underscores (the connector turns them into Markdown).
 
-Then report in one short table: issue, time logged, new remaining estimate, status now. For each client issue now at 0 h, propose the estimate notice from the jira skill and send it after the user's go-ahead. If anything failed, say which row and why. The connector cannot edit or delete worklogs, so for later corrections tell the user which entry to change by hand in Tempo.
+Then report in one short table: issue, time logged, new remaining estimate, status now. For each client issue now more than 1 h past its remaining estimate, propose the estimate notice from the jira skill and send it after the user's go-ahead. If anything failed, say which row and why. The connector cannot edit or delete worklogs, so for later corrections tell the user which entry to change by hand in Tempo.
