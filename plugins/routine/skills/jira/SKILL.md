@@ -74,7 +74,9 @@ Round each ticket's total for the day up to the next 15 minutes, and never log l
 
 ## Summing worklogs
 
-To sum the user's time over a period, use one `jira_search` with fields `project,worklog` and the JQL for the period, covering every project at once (`project in (KEYS) AND worklogAuthor = currentUser() AND worklogDate >= "FROM" AND worklogDate <= "TO"`). Each issue's `worklog` field holds its newest entries plus `total`. Keep only the user's entries with `started` inside the period and sum `timeSpentSeconds` per project. Call `jira_get_worklog` only for an issue whose `total` is larger than the number of entries returned, since older entries may be missing. Don't call it per issue otherwise.
+To sum the user's time over a period, use one `jira_search` with fields `project,worklog` and the JQL for the period, covering every project at once (`project in (KEYS) AND worklogAuthor = currentUser() AND worklogDate >= "FROM" AND worklogDate <= "TO"`). Each issue's `worklog` field holds its **oldest** 20 entries plus `total`. Keep only the user's entries with `started` inside the period and sum `timeSpentSeconds` per project. If `total` is 20 or less, the field is complete and needs no further call. If it is larger, the recent entries are missing: call `jira_get_worklog` for that issue only. Don't call it per issue otherwise.
+
+Shared internal tickets (INTERNAL*) hold hundreds of worklogs from everyone, so the field never has the user's recent time on them. Keep them out of plan sums: they have no plan, so search only the planned client projects' keys. Where their time is needed (the day's "already logged"), call `jira_get_worklog` for those few issues.
 
 ## Planned time
 
