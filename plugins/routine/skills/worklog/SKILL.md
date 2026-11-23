@@ -134,8 +134,8 @@ Client work always stays on a client issue, never on an internal one.
 
 For each proposed row:
 
-- **Remaining estimate**: never cap or move time because of it. Prefer issues with remaining estimate when several fit, but log the full time on the best match. Only if a row takes a client issue more than 1 h past its remaining estimate, add a Checks line and an estimate notice (jira skill, "Estimate run out"). A smaller overrun, such as 30 min on an issue at 0 h, gets no warning.
-- **Plan**: the planned time is the `planned::` field, with optional `start::` and `end::`, on the project's `+project` node in NOTES (see "The NOTES repo"). Tempo Planning is never reachable. Read and apply it as the jira skill's "Planned time" says. Never compare one day against a `per day` or `per week` plan. For those, check only from the 16th of the month, comparing the month plan against "plan so far" + today's proposal. If over, cap at the plan and move the excess to Unmatched with "over plan". If the date is outside `start`–`end`, move it all to Unmatched with "outside plan dates". If `planned::` is a bare number, ask what it means before the plan check. If NOTES can't be reached or the project has no `planned::`, show "plan ?" on the row and continue, do not block.
+- **Remaining estimate**: never cap or move time because of it. Prefer issues with remaining estimate when several fit, but log the full time on the best match. Only if a row takes a client issue more than 2 h past its remaining estimate, add a Checks line and an estimate notice (jira skill, "Estimate run out"). A smaller overrun, such as 30 min or 1 h on an issue at 0 h, gets no warning.
+- **Plan**: the planned time is the `planned::` field, with optional `start::` and `end::`, on the project's `+project` node in NOTES (see "The NOTES repo"). Tempo Planning is never reachable. Read and apply it as the jira skill's "Planned time" says. Never compare one day against a `per day` or `per week` plan. For those, check only from the 16th of the month, comparing the month plan against "plan so far" + today's proposal. If over, keep the row whole, mark it "over plan" with how much, and ask for approval to log it among the Questions. Without approval, move the excess to Unmatched with "over plan". If the date is outside `start`–`end`, move it all to Unmatched with "outside plan dates". If `planned::` is a bare number, ask what it means before the plan check. If NOTES can't be reached or the project has no `planned::`, show "plan ?" on the row and continue, do not block.
 
 ### Internal work
 
@@ -179,7 +179,7 @@ ACME-142: remaining 6 h → 4 h 30 min after logging. ACME plan 10h per week, Oc
 
 **Unmatched**: blocks with no loggable issue, with the reason (over plan, outside plan dates, no open issue, attended?).
 
-**Questions**: only what blocks logging, at most two, use `ask_user_input_v0` when available. Typical: an unmatched block over 15 min, an "attended?" meeting. Everything marked "?" is a proposal the user can just accept.
+**Questions**: only what blocks logging, at most two, use `ask_user_input_v0` when available. Typical: an unmatched block over 15 min, an "attended?" meeting, a row over the month plan. Everything marked "?" is a proposal the user can just accept.
 
 End with: "Reply **log it** to log the table above, or correct any row."
 
@@ -194,4 +194,4 @@ Per row:
 
 Worklog comments: write identifiers without underscores (the connector turns them into Markdown).
 
-Then report in one short table: issue, time logged, new remaining estimate, status now. For each client issue now more than 1 h past its remaining estimate, propose the estimate notice from the jira skill and send it after the user's go-ahead. If anything failed, say which row and why. The connector cannot edit or delete worklogs, so for later corrections tell the user which entry to change by hand in Tempo.
+Then report in one short table: issue, time logged, new remaining estimate, status now. For each client issue now more than 2 h past its remaining estimate, propose the estimate notice from the jira skill and send it after the user's go-ahead. If anything failed, say which row and why. The connector cannot edit or delete worklogs, so for later corrections tell the user which entry to change by hand in Tempo.
