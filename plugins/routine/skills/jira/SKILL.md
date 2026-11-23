@@ -65,12 +65,16 @@ List each with one line saying what update seems needed. Ask before changing any
 1. **Pick the ticket.** Client work goes to that client's ticket, never its Project Management ticket, which the user can't log on. Recurring work follows `^issue-mapping`, other internal work `^internal-tickets`, both in NOTES. If unsure, ask.
 2. **Check the issue.** Compare the time to log with the remaining estimate. It never stops the log. If the log goes more than 2 h past the remaining estimate, note it on the row and propose an estimate notice. Otherwise say nothing.
 3. **Check the plan**, as "Planned time" says: for `per day` and `per week` plans only from the 16th of the month, against the whole month. Sum the user's worklogs on the project over the period, e.g.
-   `project = KEY AND worklogAuthor = currentUser() AND worklogDate >= startOfMonth()`, then `jira_get_worklog` per issue, keeping only the user's entries inside the period. Show "logged / planned" with the period, e.g. "38h / 42h in November".
+   `project = KEY AND worklogAuthor = currentUser() AND worklogDate >= startOfMonth()`, summed as "Summing worklogs" says. Show "logged / planned" with the period, e.g. "38h / 42h in November".
 4. **Show and confirm.** One row per worklog: key, time, start, comment, then the status change it will trigger under rule 5.
 5. **Write.** `jira_add_worklog` with `time_spent` in Jira format (`1h 30m`), `started` as local time with offset (get it from `user_time_v0`, e.g. `2026-10-22T09:00:00.000+0200`), and the comment. Avoid underscores in comments, the connector mangles them. Then apply rule 5 transitions.
 6. **Report** what was written in a short table. The connector can't edit or delete worklogs, so tell the user which entry to fix by hand if a number was wrong.
 
 Round each ticket's total for the day up to the next 15 minutes, and never log less than 30 minutes on a ticket. Time logging and administration have no ticket of their own, they are baked into the tickets the day's work went to.
+
+## Summing worklogs
+
+To sum the user's time over a period, use one `jira_search` with fields `project,worklog` and the JQL for the period, covering every project at once (`project in (KEYS) AND worklogAuthor = currentUser() AND worklogDate >= "FROM" AND worklogDate <= "TO"`). Each issue's `worklog` field holds its newest entries plus `total`. Keep only the user's entries with `started` inside the period and sum `timeSpentSeconds` per project. Call `jira_get_worklog` only for an issue whose `total` is larger than the number of entries returned, since older entries may be missing. Don't call it per issue otherwise.
 
 ## Planned time
 
@@ -86,7 +90,7 @@ Never judge a single day's logging against a `per day` or `per week` plan. Judge
 
 - **Month plan**: `per day` times the working days in the calendar month, `per week` times the working days divided by 5. Count only working days inside `start`–`end`.
 - **When**: only from the 16th of the month. Before that, skip the plan check for these plans (still flag "outside plan dates").
-- **Room left** on a date: the month plan minus what the user has logged on the project from the first of the month (or `start`) up to the date (`project = KEY AND worklogAuthor = currentUser() AND worklogDate >= startOfMonth()`).
+- **Room left** on a date: the month plan minus what the user has logged on the project from the first of the month (or `start`) up to the date (`project = KEY AND worklogAuthor = currentUser() AND worklogDate >= startOfMonth()`, summed as "Summing worklogs" says).
 
 For `total` the room left is the planned amount minus what the user has logged from `start` (or ever) up to the date (`project = KEY AND worklogAuthor = currentUser() AND worklogDate >= "START"`). A date before `start` or after `end` has no room: flag the time as "outside plan dates".
 
