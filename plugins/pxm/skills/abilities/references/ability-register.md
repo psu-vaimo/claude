@@ -6,8 +6,7 @@ you walk into a new one, the way a text-editor breakdown lists RTF *and* Docx *a
 one editor having all three.
 
 **Companion documents.** The 54 workshop questions are in `workshop-questions.md`; every decision's
-reasoning, the client test, retirements and how lines changed are in `background.md`; what happens
-next is in `pin.md`.
+reasoning, the client test, retirements and how lines changed are in `background.md`.
 
 ## Decisions
 

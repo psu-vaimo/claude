@@ -4,8 +4,7 @@ Everything that explains the register but is not needed with a client in front o
 each decision, the one live client test, every retired line and why, how individual lines changed, and the
 counts history.
 
-**The register itself is `ability-register.md`**; the workshop questions are `workshop-questions.md`;
-current working notes are `pin.md`.
+**The register itself is `ability-register.md`**; the workshop questions are `workshop-questions.md`.
 
 The habit worth keeping: several decisions in here were reversed once already because somebody questioned
 them. Keeping the reasoning is what made that possible.
@@ -132,8 +131,7 @@ text editor*. Bold sits one level lower again, and is a different kind of thing.
 a PIM" altitude. The hypotheses parked alongside it — `MODEL` revealing master data management beyond
 products, `CONTENT` revealing a CMS or simply an unhired writer, `MEASURE` an analytics platform, `SOURCE` a
 supplier portal, `ORGANISE-16` and `ORGANISE-19` a governance body that does not exist — are the rest of that
-list. **Writing `Reveals` properly is writing the capability layer.** Nothing new needs inventing, and the
-work is already on the pin.
+list. **Writing `Reveals` properly is writing the capability layer.** Nothing new needs inventing.
 
 **The feature layer stays out, for three reasons that are all reasons the register already relies on.**
 
@@ -548,7 +546,7 @@ and the master protecting its own enriched values against a supplier re-submissi
 **Why the corpus missed all three.** Discovery notes record pain points *as people articulate them*, and
 nobody says "we need attribute validation rules" — they say "the data is a mess". It took a formal
 requirements register, written in a different register of language, to surface problems that everybody has
-and nobody phrases. That is a lesson about method as much as about content; see the pin.
+and nobody phrases. That is a lesson about method as much as about content.
 
 *`QUALITY-14` will matter more, not less, as `ENRICH-06` spreads. [Y] requires AI-generated values to be flagged as
 such. Once a machine and a person can both write the same field, "who wrote this" becomes a property of the
