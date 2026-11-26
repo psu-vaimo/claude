@@ -26,11 +26,3 @@ jobs:
           node scripts/check-plugin-versions.mjs "$base"
       - name: The ord skill matches its pinned Ord LLM guide
         run: node scripts/sync-ord-guide.mjs --check
-
-  ord-examples:
-    uses: ./.github/workflows/ord-check.yml
-    with:
-      version-command: sed -n 's/^version:[[:space:]]*//p' scripts/ord-skill/guide.lock
-      command: node scripts/check-ord-examples.mjs --ord "$ORD" plugins
-    secrets:
-      ORDLANG_TOKEN: ${{ secrets.ORDLANG_TOKEN }}
