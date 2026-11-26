@@ -184,4 +184,4 @@ and an ISO-style process document all remain untried.
 **The third deletion line** — archive versus destroy, and how long something stays recoverable — is still a
 decision rather than research. Three candidate wordings are in the background file.
 
-**NOTES write-back (Ord `+type` nodes in `psu-vaimo/NOTES`, through `pen`):** still deferred on purpose. Stable IDs keep it mechanical whenever it happens.
+**Feedback from colleagues:** goes to Pontus Sundén, who folds it into the register. Stable IDs let feedback cite the exact line.

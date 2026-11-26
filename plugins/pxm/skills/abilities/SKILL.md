@@ -187,7 +187,7 @@ artefact does not refute presence in a broader one** — a pain-point list is a 
    they have agreed where the clock starts before they measure anything (`MEASURE-09`).
 6. **When something in the register does not fit what you are seeing**, say so rather than forcing the client
    into the model. A line that fails against a live case is exactly the kind of finding that has improved the
-   model twice now — flag it to Pontus rather than silently working around it.
+   model twice now — send feedback to Pontus Sundén (see Feedback) rather than silently working around it.
 
 ### Evaluating a written artefact (requirements register, RFP, policy)
 
@@ -239,6 +239,9 @@ Working rules learned from building it and from the first live test:
   freely.
 
 ### Working file conventions, if editing the register
+
+For Pontus, who maintains the model. Everyone else sends feedback instead (see Feedback).
+
 
 - **The model is four files** in `references/`, split at draft 20: `ability-register.md` (the board),
   `workshop-questions.md` (the 54 questions), `background.md` (all reasoning, retirements, line history,
@@ -293,9 +296,13 @@ measurement at `[S]`.)
 completely different route, and its `~hosts` tag removed as a consequence. **`~hosts` now owns no ability
 outright**; decide it against the next marketplace or platform client, or fold it into `~sources`.
 
-The NOTES write-back question (abilities as Ord `+type` nodes in `psu-vaimo/NOTES`, through `pen`) remains
-deferred on purpose. Stable IDs make it mechanical whenever
-it happens, and no analysis work depends on it. Do not start it unprompted.
+## Feedback
+
+Pontus Sundén owns the model. If you use it with a client and a line fails, a question falls flat, a
+requirement maps nowhere, or something is missing, **send feedback to Pontus Sundén** rather than editing
+the register yourself. Cite the IDs (`SOURCE-14`, `ASK-19`), the business type and the artefact type, and
+keep the client anonymous, as everywhere else in the model. When a session produces a finding like that,
+offer to draft the feedback note for the user.
 
 ## Related
 

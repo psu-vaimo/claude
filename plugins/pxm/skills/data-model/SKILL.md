@@ -190,3 +190,7 @@ generated import file only when a platform is being configured.
 **Whatever the level, ship the decision log with it.** A model without a record of what was decided, by
 whom, and what remains open is a diagram — and the questions it cannot answer are exactly the ones asked
 first.
+
+## Feedback
+
+Send feedback on this skill to Pontus Sundén: what failed, what was missing, with the client kept anonymous.

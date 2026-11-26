@@ -33,7 +33,7 @@ Plain words, no stacked nouns, no system or client names. If a line needs a glos
 | `[R]` | **Client [R]** — a steel manufacturer |
 | `[U]` | **Client [U]** — a university |
 | `[X]` | **Clients V, O and H** — three further engagements |
-| `[C]` | An earlier capabilities sketch of your own |
+| `[C]` | An earlier capabilities sketch of Pontus' own |
 | `[A]` | **Vendor [A]** — an academy course |
 | `[P]` | **Pontus, interview** — knowledge that was never written down |
 | `[G]` | Generalised, then confirmed |

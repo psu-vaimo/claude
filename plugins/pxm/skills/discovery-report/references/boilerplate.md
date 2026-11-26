@@ -1,7 +1,7 @@
 # Standing text — Discovery Report Template v3.0
 
-Text that carries between clients. Swap the placeholders, keep the wording. These paragraphs are the
-parts Vaimo has learned to defend in a sign-off meeting; rewriting them for style costs more than it
+Text that carries between clients. Swap the placeholders, keep the wording. `<partner>` is the company delivering the Discovery. These paragraphs are the
+parts a delivery partner has learned to defend in a sign-off meeting; rewriting them for style costs more than it
 gains. Section numbers refer to `sections.md`.
 
 **Never put example figures in any of this.** Worked examples inserted to show what a table looks
@@ -34,7 +34,7 @@ like get left in client documents.
 > It is important that the client gets a good understanding of the deliverables and investments
 > related to the separate phases of a PIM project.
 >
-> The report is also an opportunity for Vaimo's experienced PIM department to give input and/or to
+> The report is also an opportunity for `<partner>`'s experienced PIM team to give input and/or to
 > challenge the organisation's current workflows from a PIM perspective, to ensure a solid delivery.
 > Without an understanding of the vision, scope and requirements needed, the PIM project is at risk of
 > being undefined and ultimately putting budget and timing estimates at risk.
@@ -80,15 +80,15 @@ usually should. Keep it consistent with 5.9 and 13.2.
 
 > The client alone is responsible for the quality of the content to be migrated to or created in the
 > PIM platform. The client is responsible for cleaning the inbound data, if needed. Once the legacy
-> data is imported, the client can use the PIM platform to perform data cleaning. However, Vaimo PIM
+> data is imported, the client can use the PIM platform to perform data cleaning. However, `<partner>`
 > can be involved in helping the client to identify and improve data quality. If so, this will be
 > managed as separate activities.
 
 ### Data migration
 
-> In the project budget, migration work done by Vaimo is not included. Migration work in general is
+> In the project budget, migration work done by `<partner>` is not included. Migration work in general is
 > very difficult to estimate and can be quite time consuming. The migration work will be monitored
-> separately and Vaimo can assist if needed but such efforts are estimated separately.
+> separately and `<partner>` can assist if needed but such efforts are estimated separately.
 
 ---
 
@@ -123,7 +123,7 @@ report appears in one of them.
 
 ## 4. Project Set-up and Governance — role descriptions
 
-### Vaimo role descriptions (4.1)
+### `<partner>` role descriptions (4.1)
 
 **Project Manager** — The Project Manager (PM) is the person responsible for managing the project on
 a day-to-day basis, from start to finish, to ensure a successful delivery within agreed budget,
@@ -136,7 +136,7 @@ is responsible for data model design and workflow process set up.
 
 **Lead Developer** — The lead developer is responsible for all custom development. They have in-depth
 knowledge about the PIM platform and its APIs. The lead developer is responsible for the dev team and
-resources needed. All Vaimo PIM developers are certified.
+resources needed. All `<partner>` PIM developers are certified on the platform.
 
 ### Client role descriptions (4.2)
 
@@ -144,9 +144,9 @@ resources needed. All Vaimo PIM developers are certified.
 should have an overall reason for the implementation and know what problems or KPIs within the
 organisation the PIM addresses. The sponsor is the chairman of the steering committee.
 
-**Project Manager** — The client Project Manager is the person chosen by the sponsor to be Vaimo's
+**Project Manager** — The client Project Manager is the person chosen by the sponsor to be `<partner>`'s
 point of contact and to make sure that information from client stakeholders is communicated to
-Vaimo's project team.
+`<partner>`'s project team.
 
 **Product Owner** — The client Product Owner (PO) is the employee within the organisation who will
 work in the system and is responsible for one or more attributes in the product process. This can be
@@ -162,7 +162,7 @@ within the product data process flow.
 > The following tools and channels will be the main means of communication in the implementation of
 > this PIM project.
 
-Project Dashboard · Zoom/Google Meet · Email · Slack · Jira
+`<project dashboard>` · `<video meetings>` · Email · `<chat>` · `<issue tracker>`
 
 ### 4.7 Change request management
 
@@ -205,7 +205,7 @@ Project Dashboard · Zoom/Google Meet · Email · Slack · Jira
 > This could be:
 > - custom functionality inside the PIM Platform developed by using the vendor's development tools for
 >   customisations.
-> - custom functionality outside the PIM Platform developed by using Vaimo Developing Tools.
+> - custom functionality outside the PIM Platform developed by using `<partner>`'s own development tools.
 >
 > The Discovery Report covers a high level view of the needed customisations for the PIM and the
 > required workflows. A more detailed description is provided as a part of the Implementation
@@ -232,12 +232,11 @@ Project Dashboard · Zoom/Google Meet · Email · Slack · Jira
 Two parts: how this document is signed, and how deliverables were accepted along the way. The second
 is the one that matters commercially, and the one clients most often have not read.
 
-> This document will be reviewed and approved through the Google Drive approval process and/or
-> Pandadoc.
+> This document will be reviewed and approved through `<approval process or signing tool>`.
 
 **Acceptance of deliverables during the Discovery**
 
-> On completion of a milestone, Vaimo sends a delivery confirmation to the client by email. The client
+> On completion of a milestone, `<partner>` sends a delivery confirmation to the client by email. The client
 > reviews the delivery and provides written acceptance as soon as possible, and no later than five (5)
 > working days from the date the confirmation was sent.
 >

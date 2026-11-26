@@ -41,7 +41,7 @@ and that gap is the point of the migration.
   and one column in the data model table
 - **11 Happy Flow — Data Flow Proof of Concept** — no v2.2 home at all
 - **13 Prioritisation, MVP and Phasing** — v2.2 had priority columns but nothing defining a first release
-- **3.6 Assumptions and collaboration principles** — v2.2 stated what Vaimo would not deliver, never
+- **3.6 Assumptions and collaboration principles** — v2.2 stated what the partner would not deliver, never
   what it needed from the client
 - **4.4 RACI**, **5.7 milestones and acceptance**, **5.8 deviations from plan**
 - **6.5 / 8.3 roles and ownership**
@@ -54,10 +54,10 @@ and that gap is the point of the migration.
 
 - **The template stopped matching what is sold.** The Discovery runs current-state work, a legacy data
   audit, target-state definition, a Happy Flow proof of concept and the report. v2.2 had sections for
-  two of those. The PoC is a quarter of the invoice and had nowhere to be written up.
+  two of those. The PoC is a large share of the effort and had nowhere to be written up.
 - **v2.2 said the same thing twice.** Pain points in 9.5 and 17.1; requirements in 10.3, 17.3 and 17.4;
   conclusions in 17 and 18. Every duplicate is a chance for the two copies to disagree before sign-off.
-- **Limitations were one-sided.** What Vaimo will not deliver, with no statement of what it needs.
+- **Limitations were one-sided.** What the partner will not deliver, with no statement of what it needs.
 - **Reference material sat in the middle of the argument.** Glossary, PIM concepts and two platform
   dictionaries between purpose and findings.
 - **There was no lens.** v3.0 frames 6.4, 8.2 and 11.5 on the same four verbs — Create · Enrich · Edit

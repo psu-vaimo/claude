@@ -194,7 +194,7 @@ The current house file carries a `Motivation` column holding what reads as AI-ge
 
 **Decide whether it belongs rather than inheriting it silently.** A column recording *why* an attribute
 is in or out is genuinely valuable — that is the decision log's job at row level. A column holding an
-unattributed machine opinion that a client will read as Vaimo's position is not. If it stays, it needs
+unattributed machine opinion that a client will read as the partner's position is not. If it stays, it needs
 an author and a date like every other judgement in the file.
 
 Similarly: where two sheets hold the same attribute list in different orders for different readers, one

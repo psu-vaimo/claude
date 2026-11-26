@@ -8,7 +8,7 @@ cannot be.
 | Grade | Means |
 |---|---|
 | **Verified** | Read from vendor documentation. Safe to state, still worth confirming against the client's own version. |
-| **Partner-gated** | Vendor documentation exists but sits behind a customer or partner login. Pull it with the Vaimo login before putting a number in a client document. |
+| **Partner-gated** | Vendor documentation exists but sits behind a customer or partner login. Pull it with a partner login before putting a number in a client document. |
 | **Unverified** | General knowledge, not checked. **Do not put in a deliverable without confirming.** |
 
 A wrong constraint is worse than a missing one: a missing constraint gets discovered in a workshop, a
@@ -138,7 +138,7 @@ convention and an entity-type ceiling at the start.
 **Partner-gated — pull before sizing:** maximum entity types, field types and link types; identifier
 length rules beyond CVL; maximum channels; link depth; and whether link cardinality can be declared at
 all. The "Optimizing the data model" and "Optimizing your Channels" articles hold these and need the
-Vaimo login. **Do not put a sizing number in a client document from this file.**
+partner login. **Do not put a sizing number in a client document from this file.**
 
 ## Occtoo — *Verified (docs.occtoo.com)*
 

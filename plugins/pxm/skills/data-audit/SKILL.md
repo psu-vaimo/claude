@@ -241,3 +241,7 @@ engagement, `references/method.md` carries the report skeleton.
 
 The bruttolista is a table, and it is the artefact clients keep. Deliver it as a spreadsheet, not as
 prose, and keep the profiler's JSON alongside it so a number can be traced back to the file it came from.
+
+## Feedback
+
+Send feedback on this skill to Pontus Sundén: what failed, what was missing, with the client kept anonymous.

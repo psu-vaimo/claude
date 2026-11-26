@@ -13,7 +13,7 @@ they get left in client documents.
 ## Front matter
 
 `<company name>` · **PIM Discovery Report** · Version `0.1` · `<date>`
-Report by `<author>`, Vaimo `<department>`, `<title of author>`, `<email to author>`.
+Report by `<author>`, `<partner>` `<department>`, `<title of author>`, `<email to author>`.
 
 Name the chosen platform on the cover, not only in the executive summary.
 Versioning: `0.x` while drafting, `1.0` on client approval.
@@ -87,7 +87,7 @@ phrased as conditions; and 3.7 lists everything cited anywhere else in the repor
 
 People and decision rights in one section.
 
-- **4.1 Vaimo team** — Project Manager · Business Consultant · Lead Developer. Role / Name / Description.
+- **4.1 `<partner>` team** — Project Manager · Business Consultant · Lead Developer. Role / Name / Description.
 - **4.2 `<company name>` team** — Sponsor · Project Manager · Product Owner · SMEs.
 - **4.3 `<vendor>` team** — Customer Success Manager · Functional Support · Technical Support.
 - **4.4 Roles and responsibilities (RACI)** — responsible / accountable / consulted / informed, per
@@ -147,7 +147,7 @@ present even if the answer is "nothing slipped"; and 5.7 agrees with 15.1.
 Current product information landscape, workflows and system interactions.
 **Framed on four verbs throughout: Create · Enrich · Edit · Delete.**
 
-- **6.1 Organisation and commercial context** — the survey answers summarised, plus a Vaimo commentary
+- **6.1 Organisation and commercial context** — the survey answers summarised, plus the partner's commentary
   that says what the numbers do not: which answers are surprising, inconsistent, or contradicted by a
   different stakeholder. Full question set in Appendix D.
 - **6.2 Existing systems** — System / Role in the product process / Owner / Comments.

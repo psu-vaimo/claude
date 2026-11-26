@@ -283,7 +283,7 @@ precondition for it.**
 |---|---|---|---|
 
 - **One row per choice only the client can make**: scope edges, ownership, which programmes continue,
-  who sources what is absent at source, whether to run the accuracy sample. Not a list of things Vaimo has
+  who sources what is absent at source, whether to run the accuracy sample. Not a list of things the partner has
   not yet looked at.
 - **Every row carries its options and what each costs**, in the reader's terms (time, effort, risk,
   what the customer sees). A question without options is a request for information; with options it is a
@@ -300,7 +300,7 @@ re-issue of the report is a choice, not a step in the method.
 # Standalone audit report
 
 Where the audit is its own engagement rather than part of a discovery, this is the shape. It follows the
-existing Vaimo PIM Audit Report structure, which clients have already signed.
+existing PIM Audit Report structure, which clients have already signed.
 
 1. **Introduction** — version and approval tables
 2. **Executive summary** — the verdict and the three things that matter, for a sponsor who reads nothing else
@@ -339,5 +339,5 @@ what it shows and does not hold for decisions about the To-Be.
   a measurement, say which scope a number is on.
 
 Deliver in the client's language where they work in one (the detailed model and the report should match),
-and as a `.docx` when the report is for sign-off (`anthropic-skills:docx`, Vaimo tokens from
-`vaimo-brand-guidelines`, or the client's copy of the template where one exists).
+and as a `.docx` when the report is for sign-off (`anthropic-skills:docx`, the partner's brand guidelines,
+or the client's copy of the template where one exists).

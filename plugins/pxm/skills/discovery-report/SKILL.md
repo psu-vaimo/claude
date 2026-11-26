@@ -1,11 +1,11 @@
 ---
 name: discovery-report
-description: Write, review or fill in a Vaimo PIM Discovery Report — the client-signed output of a PIM discovery. Use for "let's write section 11", "draft the executive summary", "what sections are still weak", "turn these workshop notes into the As-Is section", "write up the happy flow", "review this discovery report", "which pain points have no requirement", or any drafting against the Discovery Report structure. Section numbers and names are fixed by the template; the skill consults the section register rather than inventing structure.
+description: Write, review or fill in a PIM Discovery Report — the client-signed output of a PIM discovery. Use for "let's write section 11", "draft the executive summary", "what sections are still weak", "turn these workshop notes into the As-Is section", "write up the happy flow", "review this discovery report", "which pain points have no requirement", or any drafting against the Discovery Report structure. Section numbers and names are fixed by the template; the skill consults the section register rather than inventing structure.
 ---
 
-# Vaimo PIM Discovery Report
+# PIM Discovery Report
 
-The Discovery Report is the deliverable of a Vaimo PIM Discovery. It is **signed off by the client**
+The Discovery Report is the deliverable of a PIM Discovery run by an implementation partner (`<partner>` in the templates). It is **signed off by the client**
 and then used as the source of truth for what the PIM will be. It is not the Implementation
 Specification — it states *what must be true*, not *how it will be built*.
 
@@ -40,7 +40,7 @@ Every section is one or the other, and the difference decides how much work it i
 - **Standing** — the text is the same for every client, give or take the platform. Sections 3.1, 3.2,
   3.4, 3.5, 5's framing, 15.1, 15.2, and appendices A, B and C. Pull from `boilerplate.md`, swap the
   placeholders, move on. Do not agonise over these and do not "improve" them unprompted — they are
-  the parts the client has learned to skim and Vaimo has learned to defend.
+  the parts the client has learned to skim and the partner has learned to defend.
 - **Discovered** — the content only exists because someone sat in a workshop, ran an audit, or built
   a connector. Sections 2, 4, 6, 7, 8, 9, 10, 11, 12, 13 and 14. **This is the entire value of the
   document.** Everything here must trace to something a named person said, a system that exists, a
@@ -73,7 +73,7 @@ Walk each one per verb. **Delete is the verb everyone skips** and the one that c
 go-live — a product that cannot be retired cleanly is a data quality problem that grows.
 
 **Say what is out of scope, and what you need.** 3.4 and 3.5 state what the engagement does not
-deliver and what remains the client's responsibility. 3.6 states what Vaimo needs *from* the client
+deliver and what remains the client's responsibility. 3.6 states what the partner needs *from* the client
 for the conclusions to hold. Both halves, every time.
 
 **The Happy Flow's honest paragraph is mandatory.** Section 11.6 must say what the PoC did **not**
@@ -130,7 +130,7 @@ regardless of how polished the rest looks.
 
 ## Structural facts worth knowing
 
-- **11 is load-bearing.** The Happy Flow PoC is always in scope for a Vaimo PIM Discovery. Section 2
+- **11 is load-bearing.** The Happy Flow PoC is always in scope for a PIM Discovery on this template. Section 2
   leans on it, 12 takes requirements from 11.7, and 13 phases around what it proved.
 - **12 is the only home for requirements.** Nothing restates them. If a draft has a second
   requirements list somewhere, that is a defect to fix, not a summary to keep in sync.
@@ -145,12 +145,13 @@ regardless of how polished the rest looks.
 ## Output
 
 Draft in Markdown by default — it reviews faster and pastes into anything. When a real `.docx` is
-wanted, use the `anthropic-skills:docx` skill and start from the client's copy of the template so the
-Vaimo styling, header and footer survive; do not rebuild the document from scratch.
+wanted, use the `anthropic-skills:docx` skill and start from the client's copy of the template so its
+styling, header and footer survive; do not rebuild the document from scratch.
 
-The v2.2 source document lives at `/Users/pontus/Downloads/Discovery Report Template v2.2.docx`.
-There is no v3.0 `.docx` yet — the structure lives in `references/sections.md`, and outline notes go to the NOTES repo
-(`psu-vaimo/NOTES`) through the `pen` skill.
+There is no v3.0 `.docx` yet; the structure lives in `references/sections.md`. If no client copy
+exists, draft in Markdown and apply the partner's own document template afterwards.
+
+Feedback on the template or this skill goes to Pontus Sundén.
 
 ## Related
 
