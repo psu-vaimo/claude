@@ -1,7 +1,7 @@
 {
   "name": "routine",
-  "version": "0.9.6",
-  "description": "Pontus' project working routine: daily routine, worklog, Jira, notes through pen, and Ord.",
+  "version": "0.10.0",
+  "description": "Project working routine: daily routine, worklog, Jira, notes through pen, and Ord.",
   "author": {
     "name": "Pontus Sundén",
     "email": "pontus.sunden@vaimo.com"

@@ -1,6 +1,6 @@
 ---
 name: pen
-description: Read and edit Ord and markdown text files in GitHub repositories through the pen MCP server, and the only way to take, find and change notes. All notes go to the NOTES repo (psu-vaimo/NOTES) in Ord. Use when the user says "pen" (e.g. "pen a note", "pen this to X"), "note that…", "jot down…", "add a task…", "TODO:", asks to take, write, update, or read notes, says "stash this" or asks what is stashed, asks "what do I know about X", "what did we decide about…", "what's open for ACME", "what's on my plate", "mark X done", wants meeting notes written or a meeting prepped, decisions, todos, project facts or a daily plan, asks to write or read docs in a GitHub repo, or refers to a repo served by pen. Other skills (proj, daily, worklog, jira) hand all note reading and writing to this skill.
+description: Read and edit Ord and markdown text files in GitHub repositories through the pen MCP server, and the only way to take, find and change notes. All notes go to the user's NOTES repo in Ord. Use when the user says "pen" (e.g. "pen a note", "pen this to X"), "note that…", "jot down…", "add a task…", "TODO:", asks to take, write, update, or read notes, says "stash this" or asks what is stashed, asks "what do I know about X", "what did we decide about…", "what's open for ACME", "what's on my plate", "mark X done", wants meeting notes written or a meeting prepped, decisions, todos, project facts or a daily plan, asks to write or read docs in a GitHub repo, or refers to a repo served by pen. Other skills (proj, daily, worklog, jira) hand all note reading and writing to this skill.
 ---
 
 # pen
@@ -9,7 +9,7 @@ pen edits text files in GitHub repositories: Ord (preferred) and markdown (`.md`
 
 ## Before you start
 
-- Every tool takes `repo` (`"name"` or `"owner/name"`). Notes always go to `psu-vaimo/NOTES` without asking. For anything else, if the user hasn't named a repo, ask.
+- Every tool takes `repo` (`"name"` or `"owner/name"`). Notes always go to the NOTES repo without asking (see "Which repo" under "Notes in NOTES"). For anything else, if the user hasn't named a repo, ask.
 - Single-repo mode: if the connector's instructions say the PAT reaches exactly one repository, `repo` is optional and defaults to it. Use that repository without asking.
 - Starting work in a repo: call `overview(repo)` first. It returns the root index, `INDEX.txt`, `INDEX.ord` or `INDEX.md` (the map of what lives where), every file path with its size, and each text file's blob SHA.
 - Text files are `.txt`, `.ord`, `.md` and `.markdown`. All tools read and search them the same way. In Ord files (`.txt`, `.ord`) the outline lists nodes with children; in markdown, headings.
@@ -59,7 +59,23 @@ How to write Ord is in the `ord` skill only: load it before writing Ord, and don
 
 ## Notes in NOTES
 
-All note taking goes through this skill, into `psu-vaimo/NOTES`, in Ord. That covers meeting notes, decisions, tasks, open questions, contacts, project facts, daily plans and captures. Never write notes anywhere else: not a project repo, local files or memory. If the pen connector isn't available, use the git fallback below.
+All note taking goes through this skill, into the NOTES repo, in Ord. That covers meeting notes, decisions, tasks, open questions, contacts, project facts, daily plans and captures. Never write notes anywhere else: not a project repo, local files or memory. If the pen connector isn't available, use the git fallback below.
+
+**Which repo.** The NOTES repo is the repository named `NOTES` that pen reaches: pass `repo:"NOTES"`. In single-repo mode it is that one repository. If pen reaches no `NOTES` repo, or more than one, ask the user once for `owner/name`.
+
+**The user's settings.** Facts about the user that the skills need sit as fields on the node `Me ^me` in NOTES (`query("@^me")`), never in a skill:
+
+```
+Me ^me
+	github:: octocat
+	role:: PIM consultant, application design team
+	no-log:: Project Management
+	day:: 8h
+	leave:: On leave
+```
+
+- `github` is the user's work GitHub account, `role` their role in a few words, `no-log` the kinds of Jira ticket the user may not log time on (matched against the issue summary or type, several separated by commas), `day` the normal working day, `leave` the title of the calendar events that mark leave.
+- Read the node once per run when a skill needs a value. If the node or a field is missing, ask the user for the value, then write it here.
 
 **Find things by what they are, never by file name.** The user moves nodes between files and folders freely, so no skill assumes a file name, folder or file-per-anything layout. Find a node with `query`, which returns the path and line, then `read_md` that file and edit by the node's `^id` or text. Use `search_md` for words and phrases:
 
@@ -132,7 +148,7 @@ From something the user said to the right line in the right place, with at most 
 A plain line is a fine result; don't tag for the sake of it. Don't invent types: `#question`, `#idea` and `#discuss` are tags.
 
 - **Several items:** split dictation into sibling lines, all in one commit, not one run-on line.
-- **Wording:** use the user's own words. Fix dictation garble and punctuation, but don't rephrase, expand shorthand, translate or "improve" the thought. Keep each point in the language it was said in; Swedish, Norwegian and English are often mixed. If something can't be parsed, capture it as said and say so.
+- **Wording:** use the user's own words. Fix dictation garble and punctuation, but don't rephrase, expand shorthand, translate or "improve" the thought. Keep each point in the language it was said in; several languages are often mixed. If something can't be parsed, capture it as said and say so.
 - **Due dates** only when stated. Never infer one from urgent phrasing. Resolve "Friday" or "next week" to an ISO date yourself.
 - **Project:** tag it when the project is named or obvious from the conversation. If two projects fit equally, ask. Otherwise leave it off.
 - **Finish** with one line: what was captured, where, and the commit.
@@ -188,9 +204,9 @@ Work that is interrupted, paused or has to continue another time goes to the sta
 
 ## Git fallback
 
-When the pen connector isn't connected, work on a git clone of `psu-vaimo/NOTES` instead. Say so in one line, then follow every other rule in this skill: Ord, finding by type, field and id, index updates, one commit per change, the commit message style.
+When the pen connector isn't connected, work on a git clone of the NOTES repo instead. Say so in one line, then follow every other rule in this skill: Ord, finding by type, field and id, index updates, one commit per change, the commit message style.
 
-- Use an existing clone if the session has one, otherwise `git clone https://github.com/psu-vaimo/NOTES`. Pull before editing.
+- Use an existing clone if the session has one, otherwise `git clone https://github.com/<owner>/NOTES`, with the owner from `github` on `^me` if you know it, else from the user's GitHub login (`gh api user --jq .login`), else ask. Pull before editing.
 - `overview` is the root index, if any, plus `git ls-files`. `read_md` is reading the file, `search_md` is `grep -rn`, `query` is the Ordlang CLI's `ord query '<query>' .`, `history` is `git log`. Make missing day nodes by hand, as the `ord` skill's recipes describe.
 - Edit only the lines the change needs, with tabs for indentation, as `str_replace` would. Check that no line mixes tabs and spaces or sits more than one level deeper than its parent.
 - Commit all edits of one change in one commit, then push. Push to the branch the session assigns, otherwise to `main`. If the push is rejected, pull with rebase and push again.

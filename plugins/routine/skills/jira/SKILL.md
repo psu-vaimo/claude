@@ -21,7 +21,7 @@ These come from the user and hold in every action:
 4. **The planned time in NOTES caps each project.** Each project's plan is on its `+project` node in NOTES (see "Planned time"). Logging that pushes a project over its plan needs the user's explicit approval: say how much over and ask before logging.
 5. **Logging time on a New or To-do issue moves it forward.** After logging, if status is New, transition to To-do, then In progress. If To-do, transition to In progress. Read the available transitions with `jira_get_transitions` each time, since names differ between projects.
 6. **Confirm before writing.** Show what will be logged, commented or transitioned, then wait for "yes", "log it" or similar. Batch confirmations: one table, one go-ahead.
-7. **Absence comes from the calendar, not Jira.** Never read the absence ticket listed under `^internal-tickets` in NOTES (or search its worklogs) to find out when the user is away: it is too large. Look in Google Calendar for events titled "On leave", all-day or with a time, and treat those days or hours as leave.
+7. **Absence comes from the calendar, not Jira.** Never read the absence ticket listed under `^internal-tickets` in NOTES (or search its worklogs) to find out when the user is away: it is too large. Look in Google Calendar for events titled as `leave` on `^me` in NOTES ("On leave" if unset), all-day or with a time, and treat those days or hours as leave.
 
 ## Ongoing projects and common tickets
 
@@ -62,7 +62,7 @@ List each with one line saying what update seems needed. Ask before changing any
 
 ## Log time
 
-1. **Pick the ticket.** Client work goes to that client's ticket, never its Project Management ticket, which the user can't log on. Recurring work follows `^issue-mapping`, other internal work `^internal-tickets`, both in NOTES. If unsure, ask.
+1. **Pick the ticket.** Client work goes to that client's ticket, never a ticket of a kind listed in `no-log` on `^me` in NOTES, which the user can't log on. Recurring work follows `^issue-mapping`, other internal work `^internal-tickets`, both in NOTES. If unsure, ask.
 2. **Check the issue.** Compare the time to log with the remaining estimate. It never stops the log. If the log goes more than 2 h past the remaining estimate, note it on the row and propose an estimate notice. Otherwise say nothing.
 3. **Check the plan**, as "Planned time" says: for `per day` and `per week` plans only from the 16th of the month, against the whole month. Sum the user's worklogs on the project over the period, e.g.
    `project = KEY AND worklogAuthor = currentUser() AND worklogDate >= startOfMonth()`, summed as "Summing worklogs" says. Show "logged / planned" with the period, e.g. "38h / 42h in November".

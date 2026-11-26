@@ -11,7 +11,7 @@ Goal: few questions, full transparency. Make the best match yourself, show the e
 
 ## Ground rules
 
-- The user is a PIM consultant in the application design team. They cannot log on Project Management tickets, so never propose one.
+- The user's role and the ticket kinds they cannot log on are `role` and `no-log` on `^me` in NOTES (pen's "The user's settings"). Never propose a ticket of a `no-log` kind.
 - Every number is a reconstruction. Show what each row rests on so the user can correct it.
 - Count the user's time, not Claude's. Tool calls cost the user nothing, reading and reviewing does.
 - Never inflate or shrink the day. Never count the same minutes twice, never log what is already logged.
@@ -29,7 +29,7 @@ Goal: few questions, full transparency. Make the best match yourself, show the e
 
 Take the date from system context. Use the calendar's time zone for local time.
 
-**Day length**: 8 h, unless the user says otherwise for that day. Lunch and personal blocks are not working time. A day may land up to 1 h over or under, as long as not every day of the same week is off in the same direction. If every other day this week is already over (or under), bring this one within 8 h, or say which day to adjust.
+**Day length**: `day` on `^me`, 8 h if unset, unless the user says otherwise for that day. Lunch and personal blocks are not working time. A day may land up to 1 h over or under, as long as not every day of the same week is off in the same direction. If every other day this week is already over (or under), bring this one within the day length, or say which day to adjust.
 
 ## Step 1: Collect evidence
 
@@ -43,11 +43,11 @@ Search narrowly by date. Never read whole inboxes or channels. Never quote messa
 6. **Slack**: the user's sent messages only, `from:me on:YYYY-MM-DD`.
 7. **Gmail**: sent only, `in:sent after:YYYY/MM/DD before:YYYY/MM/DD+1`.
 8. **NOTES** (through the pen skill): `history` for commits on the date (their times are good anchors), the day node `^journal-YYYY-MM-DD`, and `+meeting` nodes with `date::` that day. A task with a project is good evidence of what the work was about. NOTES is read only in this skill.
-9. **GitHub** (`gh` CLI): always as `psu-vaimo`, never `@me`, since `gh` may be logged into a private account. Run each search with that account's token, `GH_TOKEN=$(gh auth token --user psu-vaimo) gh search ...`, so private Vaimo repos are visible without switching the active account:
-   - commits: `gh search commits --author=psu-vaimo --committer-date=YYYY-MM-DD --json repository,sha,commit`
-   - PRs opened or updated: `gh search prs --author=psu-vaimo --updated=YYYY-MM-DD --json repository,number,title,updatedAt`
-   - PRs reviewed: `gh search prs --reviewed-by=psu-vaimo --updated=YYYY-MM-DD --json repository,number,title,updatedAt`
-   Commit times are good anchors. Repo names, branch names and commit messages often carry the issue key or point to the project. Skip the NOTES repo here, step 8 covers it. If there's no token for `psu-vaimo`, skip GitHub and list it as missing.
+9. **GitHub** (`gh` CLI): always as the work account in `github` on `^me` (written `GHUSER` below), never `@me`, since `gh` may be logged into a private account. Run each search with that account's token, `GH_TOKEN=$(gh auth token --user GHUSER) gh search ...`, so private work repos are visible without switching the active account:
+   - commits: `gh search commits --author=GHUSER --committer-date=YYYY-MM-DD --json repository,sha,commit`
+   - PRs opened or updated: `gh search prs --author=GHUSER --updated=YYYY-MM-DD --json repository,number,title,updatedAt`
+   - PRs reviewed: `gh search prs --reviewed-by=GHUSER --updated=YYYY-MM-DD --json repository,number,title,updatedAt`
+   Commit times are good anchors. Repo names, branch names and commit messages often carry the issue key or point to the project. Skip the NOTES repo here, step 8 covers it. If `github` is unset or there's no token for it, skip GitHub and list it as missing.
 
 Missing source? Skip it and list it in the heading. If past-chat tools are missing, add one line: enable Settings > "Search and reference chats".
 
@@ -87,11 +87,12 @@ Count off-screen work a chat mentions ("I did the workshop", "attached the files
 
 ## The NOTES repo
 
-`psu-vaimo/NOTES` holds the user's project facts and notes, in Ord. Read it once per run, in Step 1, through the pen skill (layout in pen's "Notes in NOTES").
+The NOTES repo (pen's "Which repo") holds the user's settings, project facts and notes, in Ord. Read it once per run, in Step 1, through the pen skill (layout in pen's "Notes in NOTES").
 
 - **Access**: pen's `overview`, `read_md`, `query` and `search_md`. If pen isn't available, read NOTES through pen's git fallback. If that fails too, say so in one line, mark plans "plan ?", and continue without the project facts and the issue mapping.
 Find everything by type, field and id as pen's "Notes in NOTES" says, never by file name.
 
+- **User settings**: `^me`, read once (pen's "The user's settings").
 - **Project facts**: each project is a `+project` node (`query("+project")`) carrying `key` (Jira project key), `planned` and optionally `start` and `end` (the plan, see the jira skill's "Planned time"). The project code may differ from the Jira key, so match on `key`.
 - **Issue mapping**: the node `^issue-mapping` maps common tasks and meetings to Jira issues. It is the user's own routing, so it beats every other matching rule below.
 - **Internal tickets**: the node `^internal-tickets` lists the internal tickets by kind of work, the defaults for AI tooling work, and tickets never to use.
@@ -106,7 +107,7 @@ A client issue can take time only if **all** hold:
 - not an Epic (epics are context, use them to find the right child issue),
 - not Done,
 - the project still has room in its plan on the date (see below),
-- not a Project Management ticket.
+- not of a kind listed in `no-log` on `^me`.
 
 Fetch candidates once per project the evidence points to, never across all of Jira:
 
@@ -123,7 +124,7 @@ Fields: `summary,status,assignee,parent,timeestimate,timeoriginalestimate`.
 1. **Key**: the block mentions the issue key (chat, commit, Slack, NOTES task, meeting title). High.
 2. **Direct work**: the user changed or commented on the issue in that block. High.
 3. **Epic or topic**: the block is about an epic or feature, pick the loggable child issue whose summary fits best. Medium, mark "?".
-4. **Project only**: project is clear but no issue fits. Pick the loggable open issue that best covers general work for the project (meetings, coordination, design), never a Project Management ticket. If none fits, put the row in Unmatched and ask. Medium, mark "?".
+4. **Project only**: project is clear but no issue fits. Pick the loggable open issue that best covers general work for the project (meetings, coordination, design), never one of a `no-log` kind. If none fits, put the row in Unmatched and ask. Medium, mark "?".
 5. **No match**: put the block in the "Unmatched" list. Do not invent a target.
 
 Identify the project from issue keys, Slack channel, email recipients, attendee domains, meeting title or the `+project` node a NOTES entry sits under or the project tag it carries.

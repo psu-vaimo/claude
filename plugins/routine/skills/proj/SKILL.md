@@ -23,11 +23,15 @@ How work is organised across all of the user's projects. Follow it unless the us
 Notes are important. They are the memory of every project and the source for status, time logging and planning.
 
 - **Who writes:** the **/pen** skill, always. Hand every note to it, never write notes another way (no files in the project repo). When the pen connector is missing, pen's git fallback commits to NOTES.
-- **Where:** the shared repo https://github.com/psu-vaimo/NOTES: under the project's `+project` node, or under the journal's day node for day-bound items. pen finds both by type, field and id, never by file name.
+- **Where:** the user's NOTES repo (pen's "Which repo"): under the project's `+project` node, or under the journal's day node for day-bound items. pen finds both by type, field and id, never by file name.
 - **Format:** Ord (https://ordlang.org). pen follows the **/ord** skill for syntax.
 - **Read before writing.** pen adds to the project's existing file instead of creating a new one.
 
 What goes in notes: meeting notes, decisions, todos, open questions, client contacts, and project facts. pen's "Notes in NOTES" section has the layout and where each thing goes.
+
+### User settings
+
+Facts about the user (GitHub account, role, ticket kinds they can't log on, day length, leave event title) are fields on the `Me ^me` node in NOTES, listed in pen's "The user's settings". Never write them into a skill.
 
 ### Project facts
 
