@@ -4,28 +4,18 @@ Rules: Semantics M60 to M65.
 
 ## Search nodes
 
-A node with the type `search` is a saved search (M60). Its `query` setting is the query; its other settings configure how it is shown. Results are never written into the file.
-
-Three ways to write one:
+A search node is a saved search (M60), written one way: `? query` (L28), on its own line, after any list marker. The query is everything after `? `, on that one line. Its view settings go on field lines under it. Results are never written into the file, and a search node is never a result of a query (M65).
 
 ```
-Open tasks +search
-	query:: +task ![x]
-? [ ] +task #apollo
-Late for Anna +search
+? +task ![x]
+? +task [[Anna]] =(late)
 	view:: table
 	sort:: due asc
-	query::
-		+task
-		[[Anna]]
-		=(late)
 ```
 
-- **Single line.** The whole query is the value of `query`.
-- **Multi-line.** `query::` with one condition per child line. Each line is put in parentheses and the lines are joined with and, so a line may hold `|` freely: `#red | #blue`.
-- **Inline (L28).** `? query` on its own line, after any list marker, is a search node with an empty label. Nothing after `? ` is read as a form, so the line gets no type, tags or ID. Good for quick searches in a journal day. View settings go on child lines. `?x`, `??` and `\?` are text. A search without a label is named by its query.
-
-Keep the form the file uses.
+- Nothing after `? ` is read as a form, so the line gets no type, tags or ID, and no label: a search is named by its query.
+- `?x`, `??` and `\?` are text.
+- Never write `+search` or a `query::` line: both are the error M60.1, and make no search. Older files used them; rewrite them as `? query`.
 
 ## Query terms (M61, M62, M65)
 
@@ -39,7 +29,7 @@ A query looks like the node lines it matches.
 | `[ ]`, `[-]`, `[?]`, `[x]` | in that built-in state, or with that base: `[x]` also matches custom states based on done |
 | `[r]` | in the custom state whose marker is `r` |
 | `[[Acme Corp]]`, `[[acme]]` | with a field referring to that node, by label or ID |
-| `@Acme Corp` | the node itself; in a scoped query, when it or one of its mirrors is in scope |
+| `@Acme Corp` | the node itself; in `$query(text, under)`, when it or one of its mirrors is under `under` (M65) |
 | `[key:: value]` | with a `key` value equal to the text, ignoring case: `[client:: acme]`, `[due:: 2026-10-10]`. A calculated or computed field's value counts: `[total:: 2050]`. Compare with a formula: `=(total > 1000)` |
 | `=(expr)` | where the JSONata formula is true for the node |
 | `word`, `"two words"` | whose label contains it, ignoring case |
@@ -53,35 +43,32 @@ A query looks like the node lines it matches.
 
 ## View settings (M64)
 
-View settings are implementation-defined. Common ones:
+View settings (Semantics M64); how they look is up to the editor:
 
 | Setting | Value |
 |---|---|
 | `view` | `table`, `list`, `board` or `calendar` |
 | `fields` | one child field line per field shown (below) |
-| `sort` | conditions separated by `;`, each `field <asc|desc> <number|num|text|date>`, asc and text by default: `sort:: flow; due desc date` |
+| `sort` | conditions separated by `;`, each `field <asc|desc> <number|num|text|date>`, asc and text by default, text comparing digits as numbers (`30` before `120`): `sort:: flow; due desc date` |
 | `group` | a field to group by: `group:: project` |
 | `footer` | `=expr` over the results, with their nodes as `$`: `=($sum(hours))`. Shown with each group, or board column |
-| `computed` | what a tool writes from the results, such as a read-only CSV block |
 
 ### Fields
 
 ```
-Hours this month +search
+? +timelog =(date in $date("this-month"))
 	view:: table
 	sort:: date desc
-	query:: +timelog =(date in $date("this-month"))
 	fields::
 		_label::
 		date::
 		client::
 		hours::
 		daysago:: =($days(date, $today()))
-			header:: Days ago
 ```
 
 - `key::` shows a field. System fields keep their `_` keys: `_label::`, `_id::`, `_state::`, `_tags::`. `key:: =expr` is a template field, computed per row, output only.
-- A field line's child lines are its settings, such as `header` and `width`.
+- Nothing else goes under `fields::`: no `header`, `width` or `format`. Name a template column by its key.
 - `columns::` is the old name of `fields::`.
 
 ## Writing searches well

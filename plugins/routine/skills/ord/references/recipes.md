@@ -7,7 +7,7 @@ Worked examples for common requests. Indentation is one tab per level.
 Create `Ord.workspace` at the folder's root. By convention it holds the definitions.
 
 ```
-Task +ord-type
+Task +_type
 	name:: task
 	color:: project
 	checkbox:: true
@@ -19,33 +19,35 @@ Task +ord-type
 		project::
 			options:: +project
 			tags:: true
+			value:: ~($ancestors()["project" in _types][0])
 		late:: =($exists(due) and due < $today() and _state != "done")
-Person +ord-type
+Person +_type
 	name:: person
 	fields::
 		_id:: ~$slug(_label)
 		email::
 		phone::
-Project +ord-type
+Project +_type
 	name:: project
 	color:: purple
 	fields::
 		status::
 			options:: active; paused; closed
 		open:: =($count(_children[("task" in _types) and _state != "done"]))
-Issue +ord-type
+Issue +_type
 	name:: issue
 	fields::
 		issue type::
 			options:: bug; feature
 			tags:: true
-Urgent +ord-tag
+Urgent +_tag
 	name:: urgent
 	color:: red
 ```
 
 - `issue type` takes its options as tags: `Login fails #bug +issue` has `issue type:: bug`, not the tag `bug`.
 - `project` takes projects as tags: `[ ] Call Anna #apollo +task` refers to `Apollo +project`.
+- `project`'s value is a one-time formula over `$ancestors()` (M91), so a task given `+task` under `Apollo +project` gets `project:: Apollo` written under it. Elsewhere the formula finds nothing and stays, to fill in or replace with the project's tag.
 - `owner:: Anna Smith` is a reference to the `+person` node `Anna Smith`.
 - Add a `.txt` file per topic.
 
@@ -164,7 +166,7 @@ Monstera
 When the same fields repeat, define the type and give it to the nodes, `Monstera +plant`:
 
 ```
-Plant +ord-type
+Plant +_type
 	name:: plant
 	fields::
 		watered::

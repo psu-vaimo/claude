@@ -9,7 +9,7 @@ Fix every error you caused. Fix warnings you caused unless the user wants the te
 | Code | Means | Usual fix |
 |---|---|---|
 | `C3.1`, `C3.2` | An odd whitespace character starts a line or touches `::` | Replace it with a space or tab |
-| `C22` | `\` in `"…"` not followed by an escape | Write `\\`, or use backticks |
+| `C22` | `\` in `"…"` not followed by an escape | Write `\\` |
 | `C29` | A block is never closed | Add the closing fence, as long as the opening one |
 | `C49` | Bytes that aren't UTF-8 | Re-save the file as UTF-8 |
 | `L8` | Two `^id` on one node line | Keep one |
@@ -24,11 +24,13 @@ Fix every error you caused. Fix warnings you caused unless the user wants the te
 |---|---|---|
 | `M10` | A second `_label`, `_id`, `_state` or `_mirror` on one node | Remove one, e.g. a `_state::` line under a `[x]` node |
 | `M11.1` | A `_name` value written on a node | Remove it: `_name` is read from the label |
-| `M14.1`, `M14.2` | A CSV `_parent`/`_children` cell names a node owned by indentation, or the two disagree | Point at a top-level node, or make the cells agree |
-| `M15` | An ownership loop through `_parent`/`_children` cells | Break the loop |
+| `M11.2` | A `_file` value written on a node | Remove it: `_file` is the path of the node's file |
+| `M14.1` | A CSV `_parent` cell names a node owned by indentation | Point at a top-level node |
+| `M14.3` | A CSV `_children` cell, which is ignored | Put a `_parent` cell on each child row instead |
+| `M15` | An ownership loop through `_parent` cells | Break the loop |
 | `M17.1` | A type or tag definition's `name` isn't a name | Rename it |
 | `M17.2` | A type or tag defined twice, or a system type defined in a file | Merge the definitions, or remove the one for a system type |
-| `M17.3` | A `+ord-type` without a `name` | Add `name::` |
+| `M17.3` | A `+_type` without a `name` | Add `name::` |
 | `M20.1` | Two nodes share an ID | Rename one ID and its references |
 | `M20.3` | An ID isn't a name (`^12`) | Start it with a letter |
 | `M22.1` | A reference's ID matches no node | Fix the ID, or add it to the intended node |
@@ -45,24 +47,30 @@ Fix every error you caused. Fix warnings you caused unless the user wants the te
 | `M44.1`, `M44.2` | A computed field is in, or depends on, a cycle | Break the cycle in the formulas, on the nodes and their types |
 | `M44.3` | A formula fails, e.g. a generator outside a `~` formula | Fix the formula |
 | `M46` | A value is none of the field's `options` | Use an option, or add it to `options` |
+| `M48.1` | A mirror's path names no file | Fix the path, relative to the file the mirror is in, with its extension |
 | `M50.1` | A mirror under its own source | Move or remove the mirror |
 | `M50.2` | Lines under a mirror | Move them into the source |
-| `M55.1` | Two `+ord-field` nodes for one key | Merge them |
-| `M55.2` | A `+ord-field` for a system field | Remove it |
-| `M55.3` | A `+ord-field` without a `key` | Add `key::` |
-| `M58.1` | A type lists a `+ord-field` key with a value or child lines, or calculates a system field such as `_label` | Move the settings to the field definition node; don't calculate `_label` |
+| `M55.1` | Two `+_field` nodes for one key | Merge them |
+| `M55.2` | A `+_field` for a system field | Remove it |
+| `M55.3` | A `+_field` without a `key` | Add `key::` |
+| `M58.1` | A type lists a `+_field` key with a value or child lines, or calculates a system field such as `_label` | Move the settings to the field definition node; don't calculate `_label` |
 | `M87.1` | A node writes a field its type calculates | Remove the line: the value is calculated |
 | `M87.2` | A calculated field's definition has a nested field, or a definition has a formula alone on a child line | Write the formula on the key's line; drop the nested field |
 | `M85.1` | A field definition's `value` is `auto expr` | Write `~(expr)` |
-| `M88.1` | A second `+ord-workspace` node, or one outside the workspace file | Keep one, in `Ord.workspace` |
+| `M88.1` | A second `+_workspace` node, or one outside the workspace file | Keep one, in `Ord.workspace` |
+| `M92` | A name or key of your own that starts with `_`, as `_due::`, `+_task`, `#_x` or `^_x` | Drop the `_`: it is only for system fields and system types |
 
 ## CSV (CSV mapping)
 
 | Code | Means |
 |---|---|
+| `V4.1` | The file isn't UTF-8 and was read as Windows-1252 |
 | `V5.1` to `V5.3` | A stray `"`, text after a quoted cell, or an unclosed quoted cell |
+| `V6.1` | A column name with spaces or tabs at its start or end |
 | `V11.1`, `V11.2` | A row with fewer or more cells than the header |
-| `V11.3`, `V11.4` | A second `_label` column, or a column without a name |
+| `V11.3`, `V11.4`, `V11.5` | A second `_label` column, a column without a name, or a name used twice |
+| `V16.1` | A CSV setting in the workspace file names a missing column or an unknown delimiter |
+| `V21.1`, `V22.1` | Writing CSV left out a system field on the root, or a `_label` field |
 
 ## Mistakes that give no diagnostic
 

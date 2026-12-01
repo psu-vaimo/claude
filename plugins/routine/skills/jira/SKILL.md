@@ -66,9 +66,10 @@ List each with one line saying what update seems needed. Ask before changing any
 2. **Check the issue.** Compare the time to log with the remaining estimate. It never stops the log. If the log goes more than 2 h past the remaining estimate, note it on the row and propose an estimate notice. Otherwise say nothing.
 3. **Check the plan**, as "Planned time" says: for `per day` and `per week` plans only from the 16th of the month, against the whole month. Sum the user's worklogs on the project over the period, e.g.
    `project = KEY AND worklogAuthor = currentUser() AND worklogDate >= startOfMonth()`, summed as "Summing worklogs" says. Show "logged / planned" with the period, e.g. "38h / 42h in November".
-4. **Show and confirm.** One row per worklog: key, time, start, comment, then the status change it will trigger under rule 5.
-5. **Write.** `jira_add_worklog` with `time_spent` in Jira format (`1h 30m`), `started` as local time with offset (get it from `user_time_v0`, e.g. `2026-10-22T09:00:00.000+0200`), and the comment. Avoid underscores in comments, the connector mangles them. Then apply rule 5 transitions.
-6. **Report** what was written in a short table. The connector can't edit or delete worklogs, so tell the user which entry to fix by hand if a number was wrong.
+4. **Fill in time and start yourself.** Never ask the user for a start time or a duration. Take them from what the user said ("this morning", "2h on the mapping"), the calendar, commits, chats or NOTES. With no hint, start is now (from `user_time_v0`) and the time is the 30 minute minimum. The user corrects the row if it's wrong.
+5. **Show and confirm.** One row per worklog: key, time, start, comment, then the status change it will trigger under rule 5.
+6. **Write.** `jira_add_worklog` with `time_spent` in Jira format (`1h 30m`), `started` as local time with offset (get it from `user_time_v0`, e.g. `2026-10-22T09:00:00.000+0200`), and the comment. Avoid underscores in comments, the connector mangles them. Then apply rule 5 transitions.
+7. **Report** what was written in a short table. The connector can't edit or delete worklogs, so tell the user which entry to fix by hand if a number was wrong.
 
 Round each ticket's total for the day up to the next 15 minutes, and never log less than 30 minutes on a ticket. Time logging and administration have no ticket of their own, they are baked into the tickets the day's work went to.
 

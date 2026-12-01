@@ -1,5 +1,5 @@
 ---
 type: regex
-pattern: '\?\? |search::'
+pattern: '\?\? |search::|query::|\+search\b'
 match: not_contains
 ---

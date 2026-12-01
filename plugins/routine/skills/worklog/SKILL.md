@@ -180,7 +180,7 @@ ACME-142: remaining 6 h → 4 h 30 min after logging. ACME plan 10h per week, Oc
 
 **Unmatched**: blocks with no loggable issue, with the reason (over plan, outside plan dates, no open issue, attended?).
 
-**Questions**: only what blocks logging, at most two, use `ask_user_input_v0` when available. Typical: an unmatched block over 15 min, an "attended?" meeting, a row over the month plan. Everything marked "?" is a proposal the user can just accept.
+**Questions**: only what blocks logging, at most two, use `ask_user_input_v0` when available. Typical: an unmatched block over 15 min, an "attended?" meeting, a row over the month plan. Everything marked "?" is a proposal the user can just accept. Never ask for start times or durations: take them from the evidence, and use now as the start when nothing hints at one.
 
 End with: "Reply **log it** to log the table above, or correct any row."
 

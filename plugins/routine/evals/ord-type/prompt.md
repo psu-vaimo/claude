@@ -1,5 +1,5 @@
 ---
-name: ord-type-def
+name: ord-type
 tags: [ord]
 max_turns: 8
 allowed_tools: [Skill, Read]
