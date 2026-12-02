@@ -15,10 +15,10 @@
 .tl .key{grid-column:2;grid-row:2;justify-self:end;display:block;font-size:9px;color:color-mix(in srgb,var(--edge) 45%,color-mix(in srgb,var(--ink-soft) 65%,var(--ink)));text-decoration:none}
 .tl .key:hover{text-decoration:underline}
 .tl .rate{display:grid;grid-template-rows:1fr 1fr;gap:0;height:100%}
-.tl .rate button{display:grid;place-items:center;width:18px!important;min-width:0!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;outline:0;box-shadow:none!important;border-radius:4px;background:transparent!important;cursor:pointer;color:color-mix(in srgb,var(--ink-soft) 30%,transparent)}
-.tl .row:hover .rate button{color:var(--ink-soft)}
-.tl .row .rate button:hover,.tl .rate button[aria-pressed="true"]{color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent)!important}
-.tl .rate svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tl .rate button{display:grid;place-items:center;width:18px!important;min-width:0!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;outline:0;box-shadow:none!important;border-radius:4px;background:transparent!important;cursor:pointer;color:color-mix(in srgb,var(--ink-soft) 30%,transparent)!important;opacity:1!important}
+.tl .row:hover .rate button{color:var(--ink-soft)!important}
+.tl .row .rate button:hover,.tl .rate button[aria-pressed="true"]{color:var(--ink)!important;background:color-mix(in srgb,var(--ink) 10%,transparent)!important}
+.tl .rate svg{width:11px;height:11px;fill:none;stroke:currentColor!important;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tl button:focus-visible,.tl .key:focus-visible{outline:2px solid var(--edge,var(--ink-soft));outline-offset:1px}
 .tl .projects{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:7px}
 .tl .project{aspect-ratio:1/0.9;display:flex;flex-direction:column;justify-content:space-between;padding:6px 7px;border-radius:8px;background:var(--surface);border:1px solid var(--rule)}
