@@ -7,7 +7,7 @@ description: Rebuild the user's working day from Claude chats, Google Calendar, 
 
 Rebuild the day, match each block to a Jira issue, show a transparent plan, log after one "yes".
 
-Goal: few questions, full transparency. Make the best match yourself, show the evidence for it, and let the user correct the table instead of answering a questionnaire.
+Goal: few questions, full transparency. Make the best match yourself, show the evidence for it, and let the user correct the proposal instead of answering a questionnaire.
 
 ## Ground rules
 
@@ -36,7 +36,7 @@ Take the date from system context. Use the calendar's time zone for local time.
 Search narrowly by date. Never read whole inboxes or channels. Never quote message contents, a reference like "#proj-x 14:05" is enough. Run independent lookups in parallel.
 
 1. **Already logged**: `worklogAuthor = currentUser() AND worklogDate = "YYYY-MM-DD"`, summed as the jira skill's "Summing worklogs" says, keeping the per-issue totals.
-2. **Plan so far** (for the plan check): for each project with a plan, the user's minutes over the plan's period up to the date, as the jira skill's "Planned time" describes. For `per day` and `per week` plans, only from the 16th of the month, one search for all those projects: `project in (KEYS) AND worklogAuthor = currentUser() AND worklogDate >= startOfMonth() AND worklogDate <= "YYYY-MM-DD"`. Before the 16th, skip it. For `total` plans use `project = KEY AND worklogAuthor = currentUser() AND worklogDate >= "START"`. Sum both as the jira skill's "Summing worklogs" says, never with one `jira_get_worklog` call per issue.
+2. **Week and month so far** (for the plan check and the preview widget): one search over every project, `worklogAuthor = currentUser() AND worklogDate >= "FROM" AND worklogDate <= "YYYY-MM-DD"`, where FROM is the earlier of that week's Monday and the first of the month. Sum it as the jira skill's "Summing worklogs" says, never with one `jira_get_worklog` call per issue, into week and month totals per client project, for all internal tickets together, and in all. For `total` plans also search `project = KEY AND worklogAuthor = currentUser() AND worklogDate >= "START"`.
 3. **Claude chats**: `recent_chats` around the date with a few hours' margin (times are UTC), page until covered. Count the current chat from your own view. If a chat already holds an estimate for this date, reuse it and mark it "estimated in chat".
 4. **Calendar** (Google Calendar): events for the date with time, title, attendee domains, response status, attached notes.
 5. **Jira activity**: `issue in updatedBy(currentUser(), "YYYY-MM-DD", "YYYY-MM-DD+1")` with changelog, keep only the user's own changes and comments. Fallback: `(assignee = currentUser() OR reporter = currentUser()) AND updated >= "YYYY-MM-DD"`, filter changelog by author.
@@ -136,7 +136,7 @@ Client work always stays on a client issue, never on an internal one.
 For each proposed row:
 
 - **Remaining estimate**: never cap or move time because of it. Prefer issues with remaining estimate when several fit, but log the full time on the best match. Only if a row takes a client issue more than 2 h past its remaining estimate, add a Checks line and an estimate notice (jira skill, "Estimate run out"). A smaller overrun, such as 30 min or 1 h on an issue at 0 h, gets no warning.
-- **Plan**: the planned time is the `planned::` field, with optional `start::` and `end::`, on the project's `+project` node in NOTES (see "The NOTES repo"). Tempo Planning is never reachable. Read and apply it as the jira skill's "Planned time" says. Never compare one day against a `per day` or `per week` plan. For those, check only from the 16th of the month, comparing the month plan against "plan so far" + today's proposal. If over, keep the row whole, mark it "over plan" with how much, and ask for approval to log it among the Questions. Without approval, move the excess to Unmatched with "over plan". If the date is outside `start`–`end`, move it all to Unmatched with "outside plan dates". If `planned::` is a bare number, ask what it means before the plan check. If NOTES can't be reached or the project has no `planned::`, show "plan ?" on the row and continue, do not block.
+- **Plan**: the planned time is the `planned::` field, with optional `start::` and `end::`, on the project's `+project` node in NOTES (see "The NOTES repo"). Tempo Planning is never reachable. Read and apply it as the jira skill's "Planned time" says. Never compare one day against a `per day` or `per week` plan. For those, check only from the 16th of the month, comparing the month plan against the month so far (Step 1) + today's proposal. If over, keep the row whole, mark it "over plan" with how much, and ask for approval to log it among the Questions. Without approval, move the excess to Unmatched with "over plan". If the date is outside `start`–`end`, move it all to Unmatched with "outside plan dates". If `planned::` is a bare number, ask what it means before the plan check. If NOTES can't be reached or the project has no `planned::`, show "plan ?" on the row and continue, do not block.
 
 ### Internal work
 
@@ -157,12 +157,19 @@ Exactly this layout. Keep prose to a minimum.
 
 **Worklog, Fri 23 Oct 2026, 8 h day, sources: chats 6, calendar, Jira, Slack, Gmail, NOTES**
 
-| Issue | Status change | Work (worklog comment) | Time | Start |
-|---|---|---|---|---|
-| ACME-142 Product import mapping | To-do → In progress | Mapping review, client questions | 1 h 30 min | 09:15 |
-| ACME-150 Weekly sync | none | Weekly sync | 30 min | 10:00 |
-| INT-12 Internal meetings | none | Team bi-weekly | 45 min | 13:00 |
-| **Total to log** | | | **2 h 45 min** | |
+Then the proposed logs and the week and month so far. If the Visualizer (`show_widget`) is available, render the preview widget: the template in `assets/time-log.template.html` with only its `DATA` filled, as [references/time-log-preview.md](references/time-log-preview.md) says. Otherwise write the same content as text, in the same order:
+
+- Mapping review, client questions (1.5 h) - Product import mapping (ACME-142)
+- Weekly sync (0.5 h) - Weekly sync (ACME-150)
+- Team bi-weekly (0.75 h) - Internal meetings (INT-12)
+
+Total to log: 2.75 h
+
+- All projects - week 18.5 / 40 h - month 62 / 168 h
+- ACME - week 12.5 / 10 h - month 39.5 / 44 h
+- Internal - week 3 h - month 9 h
+
+One log line per row: worklog comment, hours, issue summary, issue key. One project line per box: log / plan, or log alone without a plan. For a range, one widget or block per day, right above that day's Checks.
 
 Already logged today: list or "none".
 Unaccounted: x h y min.
@@ -182,7 +189,9 @@ ACME-142: remaining 6 h → 4 h 30 min after logging. ACME plan 10h per week, Oc
 
 **Questions**: only what blocks logging, at most two, use `ask_user_input_v0` when available. Typical: an unmatched block over 15 min, an "attended?" meeting, a row over the month plan. Everything marked "?" is a proposal the user can just accept.
 
-End with: "Reply **log it** to log the table above, or correct any row."
+End with: "Reply **log it** to log these, or correct any row."
+
+**Thumbs in the widget**: thumbs up sends `use: <worklog comment>`, thumbs down sends `change: <worklog comment>`. On `use:`, keep that row as proposed and say so in one line; it is not a go-ahead to log. On `change:`, ask in one short question what to change on that row (time, issue or comment), then show the plan again with the change.
 
 ## Step 7: Log
 

@@ -1,0 +1,92 @@
+<style>
+.tl{--ink:#1c2230;--ink-soft:#5b6475;--surface:#fff;--rule:#dde1e8;--task-bg:#e3edfb;--task-edge:#3b74d6;--story-bg:#e4f3e6;--story-edge:#3a9a4f;--bug-bg:#fbe5e3;--bug-edge:#d2493a;--sub-bg:#ece8f8;--sub-edge:#7a5fc9;--other-bg:#eceef1;--other-edge:#7b8494;color:var(--ink);font-family:system-ui,sans-serif;max-width:448px;padding:8px 0}
+@media (prefers-color-scheme:dark){.tl{--ink:#eef1f6;--ink-soft:#a3abba;--surface:#1f232b;--rule:#2e333d;--task-bg:#1d2a40;--task-edge:#6c9ff0;--story-bg:#1c3123;--story-edge:#69c27e;--bug-bg:#3a1f1c;--bug-edge:#f07b6c;--sub-bg:#2a2440;--sub-edge:#a68ef0;--other-bg:#262a31;--other-edge:#9aa3b2}}
+:root[data-mode="dark"] .tl{--ink:#eef1f6;--ink-soft:#a3abba;--surface:#1f232b;--rule:#2e333d;--task-bg:#1d2a40;--task-edge:#6c9ff0;--story-bg:#1c3123;--story-edge:#69c27e;--bug-bg:#3a1f1c;--bug-edge:#f07b6c;--sub-bg:#2a2440;--sub-edge:#a68ef0;--other-bg:#262a31;--other-edge:#9aa3b2}
+.tl *{box-sizing:border-box}
+.tl .list{display:grid;gap:7px}
+.tl .row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px}
+.tl .log{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:11px;align-items:baseline;min-width:0;padding:5px 7px;border-radius:8px;background:var(--bg);border-left:4px solid var(--edge)}
+.tl .task{--bg:var(--task-bg);--edge:var(--task-edge)}.tl .story{--bg:var(--story-bg);--edge:var(--story-edge)}.tl .bug{--bg:var(--bug-bg);--edge:var(--bug-edge)}.tl .sub{--bg:var(--sub-bg);--edge:var(--sub-edge)}.tl .other{--bg:var(--other-bg);--edge:var(--other-edge)}
+.tl .text,.tl .summary,.tl .hours,.tl .key{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tl .text{grid-column:1;grid-row:1;font-size:10.5px;line-height:1.4;font-weight:500}
+.tl .summary{grid-column:2;grid-row:1;max-width:154px;text-align:right;font-size:10px;line-height:1.35;font-weight:600;color:var(--edge)}
+.tl .hours{grid-column:1;grid-row:2;font-size:9px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
+.tl .estimate{font-weight:300;margin-left:4px}
+.tl .key{grid-column:2;grid-row:2;justify-self:end;display:block;font-size:9px;color:color-mix(in srgb,var(--edge) 45%,color-mix(in srgb,var(--ink-soft) 65%,var(--ink)));text-decoration:none}
+.tl .key:hover{text-decoration:underline}
+.tl .rate{display:flex;gap:2px}
+.tl .rate button{display:grid;place-items:center;width:18px;height:18px;padding:0;border:0;border-radius:4px;background:transparent;cursor:pointer;color:color-mix(in srgb,var(--ink-soft) 30%,transparent)}
+.tl .row:hover .rate button{color:var(--ink-soft)}
+.tl .row .rate button:hover,.tl .rate button[aria-pressed="true"]{color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.tl .rate svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tl button:focus-visible,.tl .key:focus-visible{outline:2px solid var(--edge,var(--ink-soft));outline-offset:1px}
+.tl .projects{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:7px}
+.tl .project{aspect-ratio:1/0.9;display:flex;flex-direction:column;justify-content:space-between;padding:6px 7px;border-radius:8px;background:var(--surface);border:1px solid var(--rule)}
+.tl .project.all{background:color-mix(in srgb,var(--ink) 7%,var(--surface));border-color:color-mix(in srgb,var(--ink) 18%,var(--surface))}
+.tl .project h3{margin:0;font-size:10px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl .project table{border-collapse:collapse;width:100%;font-size:9px;font-variant-numeric:tabular-nums}
+.tl .project thead th{font-weight:300;color:var(--ink-soft);text-align:right;padding:0 0 1px 6px}
+.tl .project tbody th{font-weight:300;color:var(--ink-soft);text-align:left;padding:1px 0}
+.tl .project tbody td{font-weight:700;text-align:right;padding:1px 0 1px 6px}
+.tl .project tbody td+td{font-weight:400;color:var(--ink-soft)}
+</style>
+<div class="tl" id="tl"><div class="list" id="tl-logs"></div><div class="projects" id="tl-projects"></div></div>
+<script>
+const DATA = {
+  logs: [
+    { id: "1", text: "Mapped ETIM classes to product families, reviewed with client", hours: 2.5,
+      issue: { key: "ESSPIMIMPL-123", summary: "Product family structure", type: "Task", url: "https://example.atlassian.net/browse/ESSPIMIMPL-123", remaining: 3.5, estimate: 8 } }
+  ],
+  total: { week: 18.5, month: 5.75, weekCapacity: 40, monthCapacity: 168 },
+  projects: [
+    { key: "ESSPIMIMPL", week: 12.5, month: 4.25, weekPlan: 16, monthPlan: 64 }
+  ]
+};
+
+(function () {
+  const TYPES = { "task": "task", "story": "story", "bug": "bug", "sub-task": "sub", "subtask": "sub" };
+  const UP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>';
+  const DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>';
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const h = n => n == null || n === "" ? "" : String(Math.round(Number(n) * 100) / 100);
+
+  document.getElementById("tl-logs").innerHTML = DATA.logs.map(l => {
+    const i = l.issue || {};
+    const cls = TYPES[String(i.type || "").toLowerCase()] || "other";
+    const left = i.estimate != null ? `<span class="estimate">left: ${h(i.remaining)}/${h(i.estimate)} h</span>` : "";
+    return `<div class="row" data-id="${esc(l.id)}">
+      <div class="log ${cls}">
+        <div class="text" title="${esc(l.text)}">${esc(l.text)}</div>
+        <div class="summary" title="${esc(i.summary)}">${esc(i.summary)}</div>
+        <div class="hours">${h(l.hours)} h ${left}</div>
+        <a class="key" href="${esc(i.url || "#")}">${esc(i.key)}</a>
+      </div>
+      <div class="rate">
+        <button type="button" data-vote="up" aria-pressed="false" aria-label="Good log">${UP}</button>
+        <button type="button" data-vote="down" aria-pressed="false" aria-label="Wrong log">${DOWN}</button>
+      </div>
+    </div>`;
+  }).join("");
+
+  const t = DATA.total || {};
+  const all = `<div class="project all"><h3>All projects</h3><table>
+    <thead><tr><th></th><th>log</th><th>tot</th></tr></thead>
+    <tbody><tr><th>Week</th><td>${h(t.week)}</td><td>${h(t.weekCapacity)}</td></tr>
+    <tr><th>Month</th><td>${h(t.month)}</td><td>${h(t.monthCapacity)}</td></tr></tbody></table></div>`;
+  const per = (DATA.projects || []).map(p => `<div class="project"><h3 title="${esc(p.key)}">${esc(p.key)}</h3><table>
+    <thead><tr><th></th><th>log</th><th>plan</th></tr></thead>
+    <tbody><tr><th>Week</th><td>${h(p.week)}</td><td>${h(p.weekPlan)}</td></tr>
+    <tr><th>Month</th><td>${h(p.month)}</td><td>${h(p.monthPlan)}</td></tr></tbody></table></div>`).join("");
+  document.getElementById("tl-projects").innerHTML = all + per;
+
+  document.getElementById("tl-logs").addEventListener("click", e => {
+    const b = e.target.closest("button[data-vote]");
+    if (!b) return;
+    const on = b.getAttribute("aria-pressed") !== "true";
+    b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", String(on));
+    const log = DATA.logs.find(l => String(l.id) === b.closest(".row").dataset.id);
+    if (on && log && typeof sendPrompt === "function") sendPrompt((b.dataset.vote === "up" ? "use: " : "change: ") + log.text);
+  });
+})();
+</script>
