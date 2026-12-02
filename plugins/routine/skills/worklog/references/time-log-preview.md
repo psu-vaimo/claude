@@ -17,7 +17,7 @@ In the order of the Step 6 table.
 | `hours` | number | duration, row 2 left | the row's Time |
 | `issue.key` | string | issue key, row 2 right | Jira issue key |
 | `issue.summary` | string | issue summary, row 1 right, in the issue type colour | Jira `summary` |
-| `issue.type` | string | colour: Task blue, Story green, Bug red, Sub-task purple, anything else gray | Jira `issuetype.name` |
+| `issue.type` | string | colour: Task blue, Story green, Bug red, Sub-task purple, any other type its own colour from a fixed set. Without a type, the colour follows the project key | Jira `issuetype.name`, always pass it |
 | `issue.url` | string | link on the key | `https://<site>/browse/<key>`, site from the Jira connector |
 | `issue.estimate` | number | `y` in "left: x/y h". Hides the "left" part when missing | `timeoriginalestimate` / 3600. Leave out for internal tickets without an estimate |
 | `issue.remaining` | number | `x` in "left: x/y h", remaining after this log | `timeestimate` / 3600 minus `hours`. Can go negative |
@@ -60,9 +60,11 @@ const DATA = {
 };
 ```
 
+A box whose `weekPlan` and `monthPlan` are both `null`, such as Internal, has no plan column.
+
 ## Thumbs
 
-Each row has thumbs up and down. Pressing one sends a chat message through the Visualizer's `sendPrompt`: thumbs up sends `use: <text>`, thumbs down sends `change: <text>`, where `<text>` is the row's `text`. Pressing a pressed thumb again only clears it and sends nothing. SKILL.md Step 6 says how to answer each.
+Each row has thumbs up and down, stacked beside it. Pressing one sends a chat message through the Visualizer's `sendPrompt`: thumbs up sends `use: <text>`, thumbs down sends `change: <text>`, where `<text>` is the row's `text`. Pressing a pressed thumb again only clears it and sends nothing. SKILL.md Step 6 says how to answer each.
 
 ## Text fallback
 
