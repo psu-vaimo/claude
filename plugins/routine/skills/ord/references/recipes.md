@@ -7,7 +7,7 @@ Worked examples for common requests. Indentation is one tab per level.
 Create `Ord.workspace` at the folder's root. By convention it holds the definitions.
 
 ```
-Task +ord-type
+Task +_type
 	name:: task
 	color:: project
 	checkbox:: true
@@ -19,45 +19,57 @@ Task +ord-type
 		project::
 			options:: +project
 			tags:: true
-		late:: =($exists(due) and due < $today() and _state != "done")
-Person +ord-type
+			value:: ~($ancestors()["project" in _types][0])
+		late:: =($exists(due) and due < $date() and _state != "done")
+Person +_type
 	name:: person
 	fields::
 		_id:: ~$slug(_label)
 		email::
 		phone::
-Project +ord-type
+Project +_type
 	name:: project
 	color:: purple
 	fields::
 		status::
 			options:: active; paused; closed
 		open:: =($count(_children[("task" in _types) and _state != "done"]))
-Issue +ord-type
+Issue +_type
 	name:: issue
 	fields::
 		issue type::
 			options:: bug; feature
 			tags:: true
-Urgent +ord-tag
+Urgent +_tag
 	name:: urgent
 	color:: red
 ```
 
 - `issue type` takes its options as tags: `Login fails #bug +issue` has `issue type:: bug`, not the tag `bug`.
 - `project` takes projects as tags: `[ ] Call Anna #apollo +task` refers to `Apollo +project`.
+- `project`'s value is a one-time formula over `$ancestors()` (M91), so a task given `+task` under `Apollo +project` gets `project:: Apollo` written under it. Elsewhere the formula finds nothing and stays, to fill in or replace with the project's tag.
 - `owner:: Anna Smith` is a reference to the `+person` node `Anna Smith`.
 - Add a `.txt` file per topic.
 
-## Journal days
+## Date nodes
 
-Day nodes are found by ID: `^journal-2026-10-22` for a day, `^journal-2026-W43` for a week, `^journal-2026-10` for a month. A day's label is `Thursday 22, 2026`. Which file and parent hold them is a tool setting; a common layout is one file per week, with the week at the top and its days in date order:
+Day nodes are found by ID: `^date-2026-10-22` for a day, `^date-2026-W43` for a week, `^date-2026-10` for a month. A day's label is `Thursday 22, 2026`. Which file and parent hold them is a tool setting. In the Ord web editor (E1) it is `date::` under `workspace::` on a `+_setting` node, with `file:: year` (the default: `date-2026.ord`, days under months), `month` (`date-2026-10.ord`, days under weeks under the month) or `week` (`date-2026-W43.ord`), and `folder::` for where the files go:
 
 ```
-Week 43, 2026 ^journal-2026-W43
-	Wednesday 21, 2026 ^journal-2026-10-21
+Settings +_setting
+	workspace::
+		date::
+			file:: week
+			folder:: dates/
+```
+
+One file per week has the week at the top and its days in date order:
+
+```
+Week 43, 2026 ^date-2026-W43
+	Wednesday 21, 2026 ^date-2026-10-21
 		Called the plumber
-	Thursday 22, 2026 ^journal-2026-10-22
+	Thursday 22, 2026 ^date-2026-10-22
 		[ ] Buy tiles +task
 			due:: 2026-10-24
 		Meeting with Anna +meeting
@@ -66,7 +78,7 @@ Week 43, 2026 ^journal-2026-W43
 		? [ ] +task [[Anna]]
 ```
 
-- To add to a day: find `^journal-YYYY-MM-DD`. If it is missing, add it under its week or month in date order, labelled like its neighbours; if that is missing too, create it, in a file named like the existing journal files.
+- To add to a day: find `^date-YYYY-MM-DD`. If it is missing, add it under its week or month in date order, labelled like its neighbours; if that is missing too, create it, in a file named like the existing date files.
 - A week belongs to the year and month of its Thursday (ISO 8601).
 - Write the actual date; never `~today`.
 
@@ -117,7 +129,7 @@ Kitchen planning #home +meeting
 To list a task under today without moving it from its project:
 
 ```
-Thursday 22, 2026 ^journal-2026-10-22
+Thursday 22, 2026 ^date-2026-10-22
 	@ Send mapping draft to Anna
 ```
 
@@ -164,13 +176,13 @@ Monstera
 When the same fields repeat, define the type and give it to the nodes, `Monstera +plant`:
 
 ```
-Plant +ord-type
+Plant +_type
 	name:: plant
 	fields::
 		watered::
 		every::
 		next:: =($date(watered, every))
-		thirsty:: =(next <= $today())
+		thirsty:: =(next <= $date())
 ```
 
 Then `? +plant =(thirsty)` lists the plants to water.

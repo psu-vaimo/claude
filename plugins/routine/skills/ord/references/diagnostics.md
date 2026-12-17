@@ -9,7 +9,6 @@ Fix every error you caused. Fix warnings you caused unless the user wants the te
 | Code | Means | Usual fix |
 |---|---|---|
 | `C3.1`, `C3.2` | An odd whitespace character starts a line or touches `::` | Replace it with a space or tab |
-| `C22` | `\` in `"…"` not followed by an escape | Write `\\`, or use backticks |
 | `C29` | A block is never closed | Add the closing fence, as long as the opening one |
 | `C49` | Bytes that aren't UTF-8 | Re-save the file as UTF-8 |
 | `L8` | Two `^id` on one node line | Keep one |
@@ -24,45 +23,50 @@ Fix every error you caused. Fix warnings you caused unless the user wants the te
 |---|---|---|
 | `M10` | A second `_label`, `_id`, `_state` or `_mirror` on one node | Remove one, e.g. a `_state::` line under a `[x]` node |
 | `M11.1` | A `_name` value written on a node | Remove it: `_name` is read from the label |
-| `M14.1`, `M14.2` | A CSV `_parent`/`_children` cell names a node owned by indentation, or the two disagree | Point at a top-level node, or make the cells agree |
-| `M15` | An ownership loop through `_parent`/`_children` cells | Break the loop |
+| `M11.2` | A `_file` value written on a node | Remove it: `_file` is the path of the node's file |
+| `M14.1` | A CSV `_parent` cell names a node owned by indentation | Point at a top-level node |
+| `M14.3` | A CSV `_children` cell, which is ignored | Put a `_parent` cell on each child row instead |
+| `M15` | An ownership loop through `_parent` cells | Break the loop |
 | `M17.1` | A type or tag definition's `name` isn't a name | Rename it |
 | `M17.2` | A type or tag defined twice, or a system type defined in a file | Merge the definitions, or remove the one for a system type |
-| `M17.3` | A `+ord-type` without a `name` | Add `name::` |
+| `M17.3` | A `+_type` without a `name` | Add `name::` |
 | `M20.1` | Two nodes share an ID | Rename one ID and its references |
 | `M20.3` | An ID isn't a name (`^12`) | Start it with a letter |
 | `M22.1` | A reference's ID matches no node | Fix the ID, or add it to the intended node |
-| `M22.2` | `[[Label^id]]` whose label no longer matches | Update the label in the link |
 | `M22.3` | Text that is one node's ID and another's label; the ID wins | Use `[[^id]]` or `[["Label"]]` to say which |
 | `M23.1` | A label matches no node (of the field's types) | Fix the spelling, create the node, or reference by ID |
 | `M23.2` | A label matches several nodes | Reference by ID |
 | `M26` | A state that is neither built in nor defined by the node's types | Use a defined state or define it |
 | `M27.1`, `M28.1`, `M28.2` | A malformed custom state, or a marker built in or already used | Fix the type's `state` setting |
-| `M39` | `key:: =(…)` on a setting of a type, tag or field definition, or of a search other than `footer` | Remove it; formulas go under a type's `fields::`, in a field definition's `value` or `valid`, or on an ordinary node's field |
+| `M39` | `key:: =(…)` on a setting of a type, tag or field definition, of a search other than `footer`, or of a `+_formula` node other than `formula` | Remove it; formulas go under a type's `fields::`, in a field definition's `value` or `valid`, in a `+_formula` node's `formula`, or on an ordinary node's field |
 | `M40` | Error: a value fails its field's `valid` check | Fix the value (it is kept as written) |
-| `M41.1` | A workspace formula's key isn't a `$` name, or is a function's, e.g. `sum` | Rename the key under `formulas::` |
-| `M41.2` | A workspace formula's key is given twice | Remove or rename one; the first counts |
+| `M41.1` | A `+_formula` node's `name` isn't a `$` name, or is a function's, e.g. `sum` | Rename it |
+| `M41.2` | Two `+_formula` nodes give one `name` | Remove or rename one; the first counts |
+| `M41.3` | A `+_formula` node has no `name` | Add `name::` with the `$` name |
 | `M44.1`, `M44.2` | A computed field is in, or depends on, a cycle | Break the cycle in the formulas, on the nodes and their types |
 | `M44.3` | A formula fails, e.g. a generator outside a `~` formula | Fix the formula |
 | `M46` | A value is none of the field's `options` | Use an option, or add it to `options` |
+| `M48.1` | A mirror's path names no file | Fix the path, relative to the file the mirror is in, with its extension |
 | `M50.1` | A mirror under its own source | Move or remove the mirror |
 | `M50.2` | Lines under a mirror | Move them into the source |
-| `M55.1` | Two `+ord-field` nodes for one key | Merge them |
-| `M55.2` | A `+ord-field` for a system field | Remove it |
-| `M55.3` | A `+ord-field` without a `key` | Add `key::` |
-| `M58.1` | A type lists a `+ord-field` key with a value or child lines, or calculates a system field such as `_label` | Move the settings to the field definition node; don't calculate `_label` |
+| `M55.1` | Two `+_field` nodes for one key | Merge them |
+| `M55.2` | A `+_field` for a system field | Remove it |
+| `M55.3` | A `+_field` without a `key` | Add `key::` |
+| `M58.1` | A type lists a `+_field` key with a value or child lines, or calculates a system field such as `_label` | Move the settings to the field definition node; don't calculate `_label` |
 | `M87.1` | A node writes a field its type calculates | Remove the line: the value is calculated |
 | `M87.2` | A calculated field's definition has a nested field, or a definition has a formula alone on a child line | Write the formula on the key's line; drop the nested field |
-| `M85.1` | A field definition's `value` is `auto expr` | Write `~(expr)` |
-| `M88.1` | A second `+ord-workspace` node, or one outside the workspace file | Keep one, in `Ord.workspace` |
+| `M92` | A name or key of your own that starts with `_`, as `_due::`, `+_task`, `#_x` or `^_x` | Drop the `_`: it is only for system fields and system types |
 
 ## CSV (CSV mapping)
 
 | Code | Means |
 |---|---|
+| `V4.1` | The file isn't UTF-8 and was read as Windows-1252 |
 | `V5.1` to `V5.3` | A stray `"`, text after a quoted cell, or an unclosed quoted cell |
+| `V6.1` | A column name with spaces or tabs at its start or end |
 | `V11.1`, `V11.2` | A row with fewer or more cells than the header |
-| `V11.3`, `V11.4` | A second `_label` column, or a column without a name |
+| `V11.3`, `V11.4`, `V11.5` | A second `_label` column, a column without a name, or a name used twice |
+| `V21.1`, `V22.1` | Writing CSV left out a system field on the root, or a `_label` field |
 
 ## Mistakes that give no diagnostic
 
@@ -71,7 +75,7 @@ These read fine but mean something else. Check for them yourself; the Gotchas in
 - `due: 2026-10-10` (one colon) is a node, not a field.
 - `Call note:: two words` makes the whole line a field with the key `Call note`. Write `Call` with `note:: two words` on a field line under it.
 - `Use std::vector` in prose is a field line; write ``Use `std::vector` ``.
-- `=$sum(x)` is text; write `=($sum(x))`.
+- `=>`, `==` and `= 4` are text, and so is `=price * qty`, where the formula ends at the first space: write `=(price * qty)`.
 - `@anna` in a label is text.
 - `+urgent` makes a type; a tag is `#urgent`.
 - `state:: done` is an ordinary field, not the node's state; write `[x]` or `_state:: done`.
