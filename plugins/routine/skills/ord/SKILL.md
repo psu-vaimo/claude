@@ -7,15 +7,16 @@ description: "Read, create and update Ord files (.ord, Ord.workspace, and .txt o
 
 # Ord in brief
 
-Version 0.6.0-draft, 2026-11-03.
+Version 0.10.0-draft, 2026-12-17.
 
-> Ord is a plain-text outline format. One line is one node, indentation makes the tree, and `key:: value` lines make the outline structured data. Files are UTF-8 text, usually `.txt` in a workspace (a folder with an `Ord.workspace` file) or `.ord` anywhere. This page is enough to read and write Ord correctly.
+> Ord is a plain-text outline format. One line is one node, indentation makes the tree, and `key:: value` lines make the outline structured data. Files are UTF-8 text, usually `.txt` in a workspace (a set of files read together, most often a folder with an `Ord.workspace` file) or `.ord` anywhere. This page is enough to read and write Ord correctly.
 
 ## Lines and the tree
 
 - One line is one node. A child is indented one tab deeper than its parent.
 - Blank lines don't affect the tree.
 - List markers at the start of a line (`-`, `*`, `+`, `#`, `1.` followed by a space) are decoration. The node is the same with or without them.
+- Markdown emphasis (`**bold**`, `_italic_`, `~~strike~~`, `==highlight==`) is formatting, not structure. Links match a label regardless of it.
 - There are no headings. A node with children is a section. `# Heading` is a node with the label `Heading`; the `#` is a list marker, which editors may draw as a heading.
 
 ```
@@ -31,7 +32,7 @@ Project Apollo
 - A **field line** is a key, `::`, a space and a value: `rate:: 1200`. It belongs to the node above it, one level up.
 - Any key works, spaces included: `Project lead:: Anna`.
 - `key::` with nothing after it is an empty field. Its child lines are its values.
-- A line with `::` is a field line: the first `::` splits it into key and value, with or without a space after it, so `due::2026-10-15` is a field too. A `::` inside `[…]`, quotes or backticks doesn't count. A single colon is text, so `Note: remember this` is a node.
+- A line with `::` is a field line: the first `::` splits it into key and value, with or without a space after it, so `due::2026-10-15` is a field too. A `::` inside `[…]`, quotes or backticks doesn't count, and neither does a `;` in a field's value. A single colon is text, so `Note: remember this` is a node.
 - `;` separates values: `tags:: red; blue`. It only splits field values, never node labels.
 - An **inline field** sits on the node line in brackets: `Call Anna [due:: 2026-10-15]`. It means the same as a field line under the node. The value runs to the `]`, so it can have spaces: `[note:: two words]`. The key can be several words with single spaces between them, `[due date:: 2026-10-15]`; any other key is quoted, `["Project lead (2026)":: Anna]`.
 
@@ -55,11 +56,11 @@ Marks are shorthand for system fields, whose keys start with `_`. They can be wr
 | `#urgent`, `#project/apollo` | tag, nested with `/` | `[_tags:: urgent]` |
 | `[#Ord notes]` | a tag that is more than a name | `[_tags:: Ord notes]` |
 | `^t9x1` | ID, one per node | `[_id:: t9x1]` |
-| `[[Label]]`, `[[t9x1]]`, `[[Label^t9x1]]` | link to another node by label, ID or both | `[_link:: [[Label]]]` |
-| `https://…`, `./file.pdf`, `[text](url)` | link to a URL or file | `[_url:: …]` |
+| `[[Label]]`, `[[t9x1]]`, `[[Label^t9x1]]` | link to another node by label, ID or both | `[_reference:: [[Label]]]` |
+| `https://…`, `./file.pdf`, `<./my file.pdf>`, `[text](url)` | link to a URL or file; `<…>` for a path with spaces; may follow `(` or `[` | `[_url:: …]` |
 | `=(net * 1.25)` | a computed value | `[_result:: =(net * 1.25)]` |
 | `@ Label`, `@ Label^t9x1` | a mirror: shows that node here. Only at the start of the line | `[_mirror:: Label]` |
-| `? +task [ ]` | a search. Only at the start of the line | `+search [query:: +task [ ]]` |
+| `? +task [ ]` | a search, the only way to write one. Only at the start of the line | the type `search` and `query:: +task [ ]`, never written so |
 
 - The **label** is what is left after removing the list marker, state, inline fields, types and ID. Tags, links, URLs and formulas stay in the label.
 - `@anna` inside a line and `%apollo` are plain text. To refer to a node, link to it, `[[Anna]]`, or use a field whose definition has `options:: +person` (see below).
@@ -73,10 +74,10 @@ State `done`, label `Send mapping draft to [[Anna]] #urgent`, field `due`, type 
 
 ## Types and references
 
-A type is defined by a `+ord-type` node with a `name` field, in any file, usually the workspace file. Its `fields::` list the type's fields, and a field whose `options` name a type, as `+person`, holds references to nodes of that type: a plain value is enough.
+A type is defined by a `+_type` node with a `name` field, in any file, usually the workspace file. Its `fields::` list the type's fields, and a field whose `options` name a type, as `+person`, holds references to nodes of that type: a plain value is enough.
 
 ```
-Task +ord-type
+Task +_type
 	name:: task
 	fields::
 		owner::
@@ -93,9 +94,10 @@ Call the venue +task
 - A field on the type with a formula, `total:: =(a + b)`, is calculated: every node of the type has it, and it is never written on them. Editors show it under the node as `total = 2050`. Don't write it on a node.
 - `checkbox:: true` on a type definition gives its nodes a checkbox: a tool that adds the type to a node without a state adds `[ ]`.
 - `nodes::` on a type definition is a template: a tool that adds the type to a node copies the nodes under `nodes::` under it.
-- A field that several types share is defined once, as a `+ord-field` node with a `key` field and the field's settings, and listed by its key under each type's `fields::`. It applies on every node that has the field.
-- A tag's color is set by a `+ord-tag` node: `Urgent +ord-tag` with `name:: urgent` and `color:: red` under it.
-- Keys that start with `_` are system fields, which the marks are short for, such as `_types`, `_id` and `_state`. `type::`, `state::` and `id::` are ordinary fields.
+- A field that several types share is defined once, as a `+_field` node with a `key` field and the field's settings, and listed by its key under each type's `fields::`. It applies on every node that has the field.
+- A tag's color is set by a `+_tag` node: `Urgent +_tag` with `name:: urgent` and `color:: red` under it.
+- A formula every formula can call is a `+_formula` node: `Double +_formula` with `name:: double` and `formula:: =(function($x){ $x * 2 })` under it, then `$double(21)` anywhere.
+- Names that start with `_` are built in: the system fields, which the marks are short for, such as `_types`, `_id` and `_state`, and the system types `+_type`, `+_tag`, `+_field`, `+_formula` and `+_setting` (settings, which tools read). Never use a leading `_` for your own field, type, tag or ID: it is the error `M92`. `type::`, `state::` and `id::` are ordinary fields.
 
 ## Mirrors and searches
 
@@ -116,19 +118,38 @@ A field value that is exactly one of these forms reads as that type. Labels are 
 
 | Form | Examples | Stays text |
 |---|---|---|
-| number | `1200`, `-12`, `9.5` | `007`, `+46`, `1e3`, `.5` |
+| number | `1200`, `-12`, `9.5`, `1e3` | `007`, `+46`, `.5` |
 | boolean | `true`, `False` | `yes`, `no` |
 | date | `2026-10-15` | `2026-02-30` (with a warning) |
-| datetime | `2026-10-15T14:30`, `2026-10-15 14:30`, `2026-10-15T12:30Z` | `2026-10-15T24:00` |
+| datetime: write it with a space, as formulas give it | `2026-10-15 14:30`, `2026-10-15T14:30`, `2026-10-15T12:30Z` | `2026-10-15T24:00` |
 | week | `2026-W42` | `2026-W54` |
 | month | `2026-10` | `2026-13` |
 
 Quote a value to keep it text: `"2026-10-15"`.
 
+## JSON
+
+Ord maps to JSON and back. What is under a node in Ord is under its label in JSON.
+
+| Ord | JSON |
+|---|---|
+| fields on the root | `{"client": "Acme", "hours": 6}` |
+| lines on the root | `["Call Anna", "Book room"]` |
+| a node with fields and lines | `{"Kickoff": [{"date": "2026-12-01"}, "Book room"]}` |
+| `tags:: a; b` | `"tags": ["a", "b"]` |
+| `address::` with `city:: Lund` under it | `"address": {"city": "Lund"}` |
+| a `rows::` line per record, its fields under it | `"rows": [{"a": 1}, {"a": 3}]` |
+| index fields `0::`, `1::`, for arrays nothing else holds | `["a", {"b": 2}]` |
+| `_json:: 5`, as a file's only line | `5` |
+
+- A node's array holds its fields first, as one object, then its child lines. A line is always a string. A field value that is a number or boolean is one in JSON, so quote it to keep it text: `code:: "6"`.
+- Writing Ord from JSON: a field's prose items, three words or more or ending with `.`, `!` or `?`, go on lines under the field; other items go inline. Write `[]` and `{}` as they are, and `null` as `key::`.
+- `"_ord": "fields"` or `"_ord": "node"` in JSON says how to read `{"x": [...]}` where it could be either. Tools add it only where needed; it is never an Ord field.
+
 ## Turning syntax off
 
 - `"…"` around a whole key, label or value makes it literal. JSON escapes apply inside: `\"`, `\\`, `\n`.
-- Backticks around a word or phrase make it literal anywhere: `` `a::b; c` ``.
+- Backticks around a word or phrase make it literal anywhere, like code in Markdown, and stay in the text: `` `a::b; c` ``. To quote a whole value, use `"`.
 - A backslash before a mark makes it text: `\#tag`, `\+type`, `\^id`, `\[[x]]`, `\=x`, `\[due:: x]`.
 - Three or more backticks on their own line open a raw block, closed by as many backticks. Nothing inside is read.
 - `;` inside a value must be quoted: `title:: "Fish; chips"`.
@@ -177,9 +198,9 @@ Right:
 
 # Writing Ord: a guide for LLMs
 
-Version 0.6.0-draft, 2026-11-03.
+Version 0.10.0-draft, 2026-12-17.
 
-This guide is informative. It tells a language model, or a tool that writes for one, how to read and write Ord so that its edits look like something a careful person typed. It follows the specs of the same version: [Ord specification](https://github.com/ordlang/ord/blob/de78a51bfa4af1e0dd7efc67419bebc33c16b210/Ord_Specification.md) (rules C, L, F), [Semantics](https://github.com/ordlang/ord/blob/de78a51bfa4af1e0dd7efc67419bebc33c16b210/Semantics.md) (rules M), [CSV mapping](https://github.com/ordlang/ord/blob/de78a51bfa4af1e0dd7efc67419bebc33c16b210/CSV_mapping.md) (rules V) and [JSON mapping](https://github.com/ordlang/ord/blob/de78a51bfa4af1e0dd7efc67419bebc33c16b210/JSON_mapping.md). Rule IDs are given so you can look them up. Where this guide and a spec disagree, the spec wins, and the guide has a bug.
+This guide is informative. It tells a language model, or a tool that writes for one, how to read and write Ord so that its edits look like something a careful person typed. It follows the specs of the same version: [Ord specification](https://github.com/ordlang/ord/blob/273a2c50e99d0d2f5c283c347c9da209f2edce87/Ord_Specification.md) (rules C, L, F), [Semantics](https://github.com/ordlang/ord/blob/273a2c50e99d0d2f5c283c347c9da209f2edce87/Semantics.md) (rules M), [CSV mapping](https://github.com/ordlang/ord/blob/273a2c50e99d0d2f5c283c347c9da209f2edce87/CSV_mapping.md) (rules V) and [JSON mapping](https://github.com/ordlang/ord/blob/273a2c50e99d0d2f5c283c347c9da209f2edce87/JSON_mapping.md), and the informative [Ord web editor](https://github.com/ordlang/ord/blob/273a2c50e99d0d2f5c283c347c9da209f2edce87/Ord_web_editor.md) (rules E, and M88, M89, M95 and M96), which says what the reference editor does with a workspace: settings, pins, built-in nodes and date nodes. Those are tool features, not the language: a file means the same without them. Rule IDs are given so you can look them up. Where this guide and a spec disagree, the spec wins, and the guide has a bug.
 
 It is released with the specs: a change to a spec that changes how Ord is written changes this guide and the brief in the same commit. The brief is also published at https://ordlang.org/brief.md, built from this folder. Tools that copy it, such as a Claude skill, pin it by version and check that their copy is unchanged.
 
@@ -190,14 +211,14 @@ More detail, loaded when needed:
 - [references/queries.md](references/queries.md): query terms, search nodes, view settings.
 - [references/csv.md](references/csv.md): CSV files in a workspace.
 - [references/diagnostics.md](references/diagnostics.md): what each diagnostic code means and how to fix it, and mistakes that give none.
-- [references/recipes.md](references/recipes.md): worked examples: a workspace, journal days, tasks, meetings, a small database.
+- [references/recipes.md](references/recipes.md): worked examples: a workspace, date nodes, tasks, meetings, a small database.
 
 ## What a workspace means
 
-- **Files (F1 to F5).** A folder with an `Ord.workspace` file is a workspace. In it, `.txt`, `.ord` and extensionless files are Ord, and `.csv` files are nodes, one row each. Name new files `.txt`. The workspace file usually holds the definitions, by convention only; a definition works in any file.
-- **Type definitions (M17, M19, M53).** A `+ord-type` node with a `name` defines a type:
+- **Workspaces and files (F1 to F6).** A workspace is a set of files read together, however a tool gets them: a folder, text fields in a web page, or one file alone. Ord's own way is a folder with an `Ord.workspace` file, which only marks the folder and is read as any other file. In a folder, `.txt`, `.ord` and extensionless files are Ord, and `.csv` and `.tsv` files are nodes, one row each. Name new files `.txt`. The workspace file usually holds the definitions, by convention only; a definition works in any file.
+- **Type definitions (M17, M19, M53).** A `+_type` node with a `name` defines a type:
   ```
-  Task +ord-type
+  Task +_type
   	name:: task
   	color:: blue
   	checkbox:: true
@@ -211,28 +232,33 @@ More detail, loaded when needed:
   			tags:: true
   ```
   Settings: `name`, `fields`, `state`, `color` (a color name, `#rrggbb`, or a field's name such as `color:: project`), `checkbox`, `nodes` (a template copied under new nodes of the type, M51), `icon` and `description`. Prose children are documentation. There is no inheritance; a node can have several types, and a type without a definition is allowed.
-- **Tag definitions (M59).** `Urgent +ord-tag` with `name:: urgent` and `color:: red` under it.
-- **The workspace node (M88) and workspace properties (M89).** In the workspace file, `Notes +ord-workspace` with `name:: My notes` under it names the workspace. `pinned files::` and `pinned nodes::` field lines, anywhere in that file, list the files (paths from the workspace folder) and nodes (`[[^id]]` or `[[Label]]`) an editor shows first, one child line each.
+- **Tag definitions (M59).** `Urgent +_tag` with `name:: urgent` and `color:: red` under it.
+- **Settings, the workspace's name and pins (Ord web editor M96, M88, M89).** These are the Ord web editor's, not the language's. Settings are field lines on a `+_setting` node, in any file of the workspace: `Settings +_setting` with `workspace::` under it, and under that `name:: My notes` (and `icon::`, `description::`), `time zone:: Europe/Stockholm`, `date::` and `pinned::`, whose child lines are the pins: a search node (`? +task !done`), a reference (`[[^id]]` or `[[Label]]`), a URL, a folder (`./notes/`) or a file (`./plan.ord`); a `command::` line among them pins a command by its name, `command:: today`. An editor's settings go under `editor::` on the same node; its keyboard shortcuts under `editor › shortcut`, a field line per command, by its name (E9), never its palette label: `cycle-state:: shift+enter`. There may be several such nodes, in different files: their `workspace::` and `editor::` are merged, and a setting written twice takes the first value, in the order of the files' paths. Written anywhere else, without `+_setting`, they are ordinary fields. `+_workspace` is gone, and is the error M92.
+- **Built-in nodes (Ord web editor M95).** In the Ord web editor, `@ ^_index` mirrors a list of the workspace's files that it keeps current; `^_workspace`, `^_built-in`, `^_settings`, `^_shortcuts`, `^_problems`, `^_unresolved` and `^_version` likewise, read-only and never written into a file. Don't write these IDs on your own nodes (M92).
 - **Field definitions (M36 to M47, M55 to M58, M84).** Each field line under `fields::` defines a field for the type. A type's fields are written on its nodes (M37): when a node gets the type, each field it lacks is written under it, with the `value` setting as written, so the file holds what the node has. Nothing comes from the type at read time, except calculated fields.
   - `~expr` is written as is, then replaced once by its result (M85); any other value as text; none as `key::`.
   - `=expr` makes a **calculated field** (M87): every node of the type has it, with the result, and it is never written on the nodes. Editors show it first under the node, as `total = 2050`, not editable. Write the formula on the key's line (`total:: =(a + b)`, continued on the lines under it when it is long); a formula alone on a child line of a definition is the error M87.2. Never write a calculated field on a node: that is the error M87.1, and the value is ignored. Its settings (`valid`, `options`, `tags`, `icon`, `description`) apply to its result; it has no nested fields.
-  - A child field line whose key isn't a setting (`value`, `valid`, `options`, `tags`, `icon`, `description`) is a nested field, written under its field. A formula in a nested field sees the node as `$`, at any depth (M41).
+  - A child field line whose key isn't a setting (`value`, `valid`, `options`, `reference`, `tags`, `icon`, `description`) is a nested field, written under its field. A formula in a nested field sees the node as `$`, at any depth (M41).
   - Changing a type's fields changes its nodes (M84): a new field is written on each node, a changed `value` rewrites the nodes that still have the old one, and a key renamed in place is renamed on each node, keeping its value. A changed formula changes no file. When you edit a type definition in a file, make these edits too.
   - `options` lists the values the field is meant to hold (another value is the warning M46). An item `+name` makes it a **reference field** to nodes of that type (M24): `options:: +person`.
+  - `reference:: true` makes it a reference field to any node (M24): `related:: Send proof` means `related:: [[Send proof]]`, no brackets needed. With `options:: +type` too, only that type's nodes. `reference:: false` with an `options:: +type` item is the error M24.1.
   - `tags:: true` lets the options be written as tags (M47): with `options:: bug; feature`, `Crash +issue #bug` has `issue type:: bug`. On a reference field, a tag names a node of the type by its label as written, then by its name (the label without the tags at its end), then by ID: `#apollo` on a task refers to `Apollo +project`.
-  - `valid` is a check, `=expr` with `$value`; a failure is the error M40.
-  - A field used by several types can be a `+ord-field` node with a `key`, defined once for the workspace; a type then lists it by key with no value (M58).
+  - `valid` is a check, `=expr` with `$value`, each value in turn, and `$values`, all of them; a failure is the error M40.
+  - A field can start with a value from the node's ancestors: give it a one-time formula over `$ancestors()` (M91), which lists them nearest first. `project:: ~($ancestors()["project" in _types][0])` with `options:: +project` gives a task under `Apollo +project` the field line `project:: Apollo`; `client:: ~($ancestors()[client][0].client)` copies the nearest ancestor's client. A node in the result is written by its name, or `Label^id` when the name isn't its alone (M85). When you give a node the type yourself, write the value this way.
+  - A field used by several types can be a `+_field` node with a `key`, defined once for the workspace; a type then lists it by key with no value (M58).
 - **Value types are never declared.** They are inferred from the values.
-- **System fields (M11).** `_label`, `_name` (the label without the tags at its end, with each formula replaced by its result; links match it; read-only, writing it is the error M11.1), `_types`, `_id`, `_state`, `_tags`, `_link`, `_mirror`, `_result`, `_url`, `_parent`, `_children`. `_label`, `_id`, `_state` and `_mirror` hold one value each; two is the error M10. A type may give `_id` a one-time formula (`_id:: ~("BE" & $seq(3))`), and nothing else about them; it can't calculate them.
+- **A key written twice (M10).** Writing a field's key more than once on a node is normal: the values add up to a list, none replacing another, whether on field lines, inline (`[client:: ACME]`) or by a tag (M47). Only `_label`, `_id`, `_state` and `_mirror` take one value.
+
+- **System fields (M11).** `_label`, `_name` (the label without the tags at its end, with each formula replaced by its result; links match it; read-only, writing it is the error M11.1), `_types`, `_id`, `_state`, `_tags`, `_reference`, `_mirror`, `_result`, `_url`, `_parent`, `_children`, `_file` (the path of the node's file; read-only, writing it is the error M11.2), `_json` (as a file's only line, the JSON value the file is, `_json:: 5`; only the JSON mapping reads it, J19). In JSON, a node with children is `{"Label": [...]}`: its fields as one object first, then its child nodes, a line as a string (J21). When you write Ord for data that comes from or goes to JSON, write an array of records as a field line per record, `rows::` with the record's fields under it, repeated (J7a, J10); a root array of records, a nested array or one with `null` as index fields `0::`, `1::` and so on (J20); `{}` and `[]` as written; and prose items, three words or more, as lines under the field (J10). Quote a field value that looks like a number or boolean, `"6"`, so it stays a string; a line is always text. `_label`, `_id`, `_state` and `_mirror` hold one value each; two is the error M10. Every other key or name that starts with `_` is reserved (M92). A type may give `_id` a one-time formula (`_id:: ~("BE" & $seq(3))`), and nothing else about them; it can't calculate them.
 - **IDs (M20).** Unique in the workspace, matched ignoring case. Short and readable: `acme`, `i42`. Nodes only need one when something refers to them by ID.
-- **References (M21 to M24).** Links, `_link` and `_mirror` values, mirror values (`attendees:: @Anna Smith`), plain values of a reference field, tags on a reference field with `tags:: true`, and CSV `_parent`/`_children` cells. Plain values of any other field are text, even when they name a node.
-- **Resolving (M22, M23).** Text that could be either matches an ID first, then a label by its name: the label without the tags at its end, ignoring case. Tags in the prose are part of the name, so `Send proof #mail #teams` is named `Send proof` and `Call #anna about budget #projectX` is named `Call #anna about budget`. Write links with the name: `[[Send proof^p1]]`. A label that matches no node, or several, doesn't resolve (warnings M23.1, M23.2). `[[^id]]` is ID only, `[["Label"]]` label only, `[[Label^id]]` both, and the ID wins. A plain reference value reads the same way: `follows:: Send proof^p1` is `[[Send proof^p1]]`.
-- **Mirrors (M48 to M50).** `@ Label` on its own line shows that node, its source, in this place without moving it; the source keeps its one owner. Use it to list a node in a second place, not a line that is only `[[Label]]`. Write nothing under a mirror (M50.2): its children are its source's.
+- **References (M21 to M24).** Links, `_reference` and `_mirror` values, mirror values (`attendees:: @Anna Smith`), plain values of a reference field (`reference:: true` or `options:: +type`), tags on a reference field with `tags:: true`, and CSV `_parent` cells. Plain values of any other field are text, even when they name a node.
+- **Resolving (M22, M23).** Text that could be either matches an ID first, then a label by its name: the label without the tags at its end, ignoring case. Tags in the prose are part of the name, so `Send proof #mail #teams` is named `Send proof` and `Call #anna about budget #projectX` is named `Call #anna about budget`. Write links by label with the name: `[[Send proof]]`. A label that matches no node, or several, doesn't resolve (warnings M23.1, M23.2). `[[^id]]` is ID only, `[["Label"]]` label only, and `[[Label^id]]` names the node by its ID and is shown with its label, which needn't be the node's name: `[[Groups^g1]]` links a node labelled `Groups (specific before generic)` and reads `Groups`. Don't "fix" such a label to match the node. A plain reference value reads the same way: `follows:: Send proof^p1` is `[[Send proof^p1]]`.
+- **Mirrors (M48 to M50).** `@ Label` on its own line shows that node, its source, in this place without moving it; the source keeps its one owner. Use it to list a node in a second place, not a line that is only `[[Label]]`. Write nothing under a mirror (M50.2): its children are its source's. `@ notes/plan.ord`, a path with its extension, relative to the file, mirrors a whole file.
 - **States (M26 to M31).** Built in: `new`, `in-progress`, `waiting`, `done`. A type's `state` setting adds custom states, `name [marker] > base`, with `|` between them. A node is done when its base is `done`.
 - **Ownership (M13 to M16).** A node's owner is the node it is indented under, or a CSV `_parent` cell. Ownership never loops.
-- **Searches (M60 to M65).** A `+search` node with a `query` setting, or a line `? query`. See [references/queries.md](references/queries.md).
-- **Journal nodes.** Day nodes are ordinary nodes found by ID, not by place: `Monday 12, 2026 ^journal-2026-10-12`, under a week (`^journal-2026-W42`) or a month (`^journal-2026-10`). Which file holds them is up to the tool; see [references/recipes.md](references/recipes.md).
-- **One-time formulas (L32, M85).** `~$today()` or `~(expr)` is evaluated once and replaced in the file by its value. When you write a file yourself, write the value: `due:: 2026-10-23`. On a type, `~` makes a value each node gets once: `_id:: ~("BE" & $seq(3))`.
+- **Searches (M60 to M65).** A line `? query`, with its view settings as field lines under it. See [references/queries.md](references/queries.md).
+- **Date nodes (Ord web editor E1).** Day nodes are ordinary nodes found by ID, not by place: `Monday 12, 2026 ^date-2026-10-12`, under a week (`^date-2026-W42`) or a month (`^date-2026-10`). Which file holds them is up to the tool; see [references/recipes.md](references/recipes.md).
+- **One-time formulas (L32, M85).** `~$date()` or `~(expr)` is evaluated once and replaced in the file by its value. When you write a file yourself, write the value: `due:: 2026-10-23`. On a type, `~` makes a value each node gets once: `_id:: ~("BE" & $seq(3))`.
 
 ## Writing and updating
 
@@ -243,17 +269,17 @@ More detail, loaded when needed:
 - A new field goes after the node's last field, or right after the node line. A new child node goes after the node's last child and its lines.
 - Keep the file's line endings, BOM and final newline. A new file uses `\n`, ends with a newline and has no BOM.
 
-**Quote only when needed (C26, C27).** Quote a value or item when it must stay empty, starts or ends with whitespace, starts with `"` or a backtick, contains a backtick, `;` (outside a formula's parentheses) or a control character, or is a number, date or boolean that must stay text. Quote a key with `::` or `[`, or ending with `:`. Quote a label with `::` outside brackets.
+**Quote only when needed (C26, C27).** Quote a value or item when it must stay empty, starts or ends with whitespace, starts with `"`, contains a backtick, `;` (outside brackets and a formula's parentheses), a `[` without its `]`, or a control character, or is a number, date or boolean that must stay text. Quote a key with `::` or `[`, or ending with `:`. Quote a label with `::` outside brackets.
 
 **Choosing the shape:**
 - **Field or prose.** Fields are for values you would sort, filter or compare on: a date, an owner, a status, an amount, a project. Notes and details are child lines: under a meeting, `Ask about the budget`, not `note:: Ask about the budget`.
 - **Field lines, not inline fields.** Write a new field as a field line under its node, before the node's other child lines: `due:: 2026-10-20`, even for a short value. An inline field, `[due:: 2026-10-20]`, means the same and is read as before, but long node lines are hard to read and edit, so don't write new ones. An inline field already in a file stays where it is: change its value there. A field with `tags:: true` is a tag instead (below).
 - **Type or tag.** A type (`+task`, "is a task") says what a node is and brings fields. A tag (`#urgent`) is a loose label. A nested tag (`#client/acme`) for a family of tags.
 - **Tags over fields.** When a field has `tags:: true`, write its value as a tag: `#apollo` rather than `project:: apollo`, `#bug` rather than `issue type:: bug`. If the workspace doesn't have `tags:: true` on that field yet, write the field, and suggest adding the setting.
-- **Project tag on typed nodes.** When a type has a `project` reference field with `tags:: true`, give each of its nodes the project's tag, even under the project node: `[ ] Send mapping draft #apollo +task`, with `due:: 2026-10-26` under it. Use the project's label or ID as written.
+- **Project tag on typed nodes.** When a type has a `project` reference field with `tags:: true`, give each of its nodes the project's tag, even under the project node: `[ ] Send mapping draft #apollo +task`, with `due:: 2026-10-26` under it. Use the project's label or ID as written. When the field's `value` is a one-time formula over `$ancestors()`, a node under its project gets the field line `project:: Apollo` instead (M91), and needs no tag; a node elsewhere still gets the tag.
 - **Define types when fields repeat.** Several nodes with the same fields get a type. Don't invent a type for a single node.
 - **References, not copies.** Link to a node, or mirror it, rather than copying its text. Reference by label when it is unique; give the target an ID and reference that when it isn't, or may change.
-- **No IDs by default.** Add `^id` only when a reference by label wouldn't resolve or a tool must address the node by ID. Journal nodes always get their `^journal-…` ID.
+- **No IDs by default.** Add `^id` only when a reference by label wouldn't resolve or a tool must address the node by ID. Date nodes always get their `^date-…` ID.
 - **Long text.** One paragraph per child line. Code and tables in a fenced block.
 
 **Never write computed results into files.** Computed fields, search results and inline formula results are shown by tools, not stored. The exceptions are a computed `_label`, which an editor writes into the node line, and one-time formulas (`~…`), which tools replace with their result. `key:: =expr` on an ordinary node is the error M39: formulas belong on definitions.
@@ -263,24 +289,24 @@ More detail, loaded when needed:
 - **Set a custom state.** Its marker (`[r]`) when it has one, else a `_state:: review` field line. Never two states on one node.
 - **Archive, never delete,** when the user means "remove from views": add `#archived`. Queries skip archived nodes unless they name `#archived`.
 - **Move a node** with its whole subtree, re-indented to its new depth.
-- **Rename a node.** References by ID keep working. References by label (links, reference field values, mirrors, tags on reference fields) must be updated: search the workspace for them. Adding or removing a tag doesn't break them.
+- **Rename a node.** References by ID keep working. References by label (links, reference field values, mirrors, tags on reference fields) must be updated: search the workspace for them. In `[[Label^id]]`, update the label only where it was the old name; other text there is the link's own. Adding or removing a tag doesn't break them.
 - **Add or rename an ID.** Pick one that isn't used. Renaming updates every `^id`, `[[…^id]]`, mirror and reference value that uses it.
 - **Change a type's fields.** Edit the definition only. Nodes keep their values.
-- **Add to a day.** Find the day node by its ID (`^journal-2026-10-22`) and add the line under it. Create it, in date order, if it is missing.
+- **Add to a day.** Find the day node by its ID (`^date-2026-10-22`) and add the line under it. Create it, in date order, if it is missing.
 
 ## Formulas in brief
 
-A formula is a JSONata 2.x expression written `=(…)` (M41, L12). Always wrap it in parentheses: `=$sum(x)` is text. `$` is the current node, bare names are its fields, and system fields have their `_` keys: `_children`, `_parent`, `_state`, `_types`, `_label`. Dates are ISO text: compare with `<`, shift with `$date(due, 7)`, count with `$days(a, b)`, never `due + 7`.
+A formula is a JSONata 2.x expression written `=(…)` (M41, L12). In a node's label, `=(…)` is text: a label's formula is a JSONata template string as the whole label (types, an ID, tags and inline fields may follow it), `<<{name} is {age}>>` or `«…»`, text with each `{…}` expression's value in its place (L36); one is also a whole field item, and works inside any formula. Write `\{`, `\}` and `\>` for those characters in its text. `=(…)` is always safe; without spaces it needs no parentheses, so `=$sum(x)` and `=price*qty` are formulas too, and an expression with spaces must be wrapped: `=(price * qty)` ([formulas](references/formulas.md)). `$` is the current node, bare names are its fields, and system fields have their `_` keys: `_children`, `_parent`, `_state`, `_types`, `_label`. Dates are ISO text: compare with `<`, shift with `$date(due, 7)`, count with `$days(a, b)`, never `due + 7`.
 
 ```
-Invoice +ord-type
+Invoice +_type
 	name:: invoice
 	fields::
 		client::
 			options:: +company
 		net:: =($sum(_children.amount))
 		gross:: =(net * 1.25)
-		late:: =($exists(due) and due < $today() and _state != "done")
+		late:: =($exists(due) and due < $date() and _state != "done")
 		code:: ~("INV-" & $seq(3))
 		vat::
 			valid:: =($value in [0, 0.12, 0.25])
@@ -290,12 +316,12 @@ Full rules and functions: [references/formulas.md](references/formulas.md).
 
 ## Searches in brief
 
-A query looks like the node lines it matches: `+task`, `#urgent`, `[ ]`, `[[Acme Corp]]`, `[due:: 2026-10-10]`, `=(late)`, plain words. Space is and, `|` or, `!` not, parentheses group.
+A query looks like the node lines it matches: `+task`, `#urgent`, `[ ]`, `[[Acme Corp]]`, `[due:: 2026-10-10]`, `=(late)`, plain words (`jour*` for what starts with `jour`, `^date*` for IDs only). Space is and, `|` or, `!` not, parentheses group.
 
 ```
-Open tasks +search
-	query:: +task ![x]
+? +task ![x]
 ? [ ] +task #apollo
+	sort:: due
 ```
 
 Views, fields and the rest: [references/queries.md](references/queries.md).
@@ -308,12 +334,19 @@ Things that read fine but mean something else, or that models get wrong. Add to 
 - `Call note:: two words` makes the whole line a field with the key `Call note`. Write `Call` with `note:: two words` on a field line under it. (0.4)
 - `summary:: we agreed X; then Y` is two items. Quote it, or make it a child line. (0.4)
 - `+urgent` is a type and `#task` a tag: the reverse of Ord before 0.5. (0.5)
-- `[defines:: task]`, `target::`, `claims::`, `sigil::`, `search::` and `?? query` are gone. Write `+ord-type` with `name::`, `options:: +type`, `tags:: true`, a link, `+search` with `query::`, and `? query`. (0.6)
+- `[defines:: task]`, `target::`, `claims::`, `sigil::`, `search::` and `?? query` are gone. Write `+_type` with `name::`, `options:: +type`, `tags:: true`, a link, and `? query`. (0.6)
+- The system types are `+_type`, `+_tag`, `+_field`, `+_formula` and `+_setting` (and `+search`); `+ord-type` and the others are ordinary types now. A name that starts with `_` is built in, and one you make up (`_due::`, `+_task`, `#_x`, `^_x`) is the error M92. (0.8)
+- `+search` with `query::` is gone. Write `? query`, with the view settings under it. (0.8)
 - `@anna` in a label is text. `@ Anna` alone on a line is a mirror; `@Anna` as a field item is a reference. (0.6)
 - `state::`, `type::`, `id::` and `label::` are ordinary fields. The system fields are `_state` and the rest. In formulas, write `_children`, `_parent` and `_state`, not `children`. (0.6)
 - In `Ord.workspace`, a line that is only `+task` defines nothing. (0.6)
 - `# Heading` is a node labelled `Heading`, not a tag and not a section by itself. (0.6)
 - `days-left` in a formula is `days - left`; write `` `days-left` ``. (0.4)
+- Date nodes replace the journal: write `^date-2026-10-22`, files named `date-2026.ord`, `date-2026-10.ord` or `date-2026-W43.ord`, and the setting `date::`, never `^journal-…`, `journal-…` files or `journal::`, which are no longer read. (0.10)
+- `^_today` is gone, and is the error M22.1. Link today's date node by its ID: `[[^date-2026-12-17]]`. (0.10)
+- A setting written in two files takes the first value in the order of the files' paths; `Ord.workspace` no longer comes first. (0.10)
+- A CSV file has no settings in the language: its label column and delimiter are options a tool gives (V16). To make a column the labels for every tool, name it `_label`. (0.10)
+- A pinned `command::` and an `editor › shortcut` key name a command by its name (`toggle-search`), not its palette label (`Show search`). (0.10)
 
 ## Before you finish
 
@@ -321,7 +354,7 @@ Things that read fine but mean something else, or that models get wrong. Add to 
 - Indentation matches the file's, and each new line sits under the right parent.
 - Node lines keep the fixed order: state, label with its tags, inline fields, types, ID.
 - Values with `tags:: true` are written as tags, and typed nodes with a project field carry their project's tag.
-- Types are `+name`, tags `#name`; definitions are `+ord-type`, `+ord-tag` and `+ord-field` nodes; nothing from the Gotchas list slipped in.
+- Types are `+name`, tags `#name`; definitions are `+_type`, `+_tag`, `+_field` and `+_formula` nodes; nothing from the Gotchas list slipped in.
 - New references resolve: the label is unique, or you used an ID. New IDs are unused.
 - No formula sits on a setting (other than a field definition's `value` or `valid`), and no computed result was written.
 - Lines you didn't need to change are unchanged.
