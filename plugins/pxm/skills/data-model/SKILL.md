@@ -196,8 +196,9 @@ first.
 Once the client project has a solution register (its project instructions link one), the decision log
 travels into it. Before that, the decision log is the record.
 
-- **Design here, record there.** This skill decides. `pim-implementation-machine` stores the decisions,
-  traces what they affect and turns agreed ones into Jira action points. Never write to the register
+- **All data model work stays here.** This skill designs the model, decides, and designs every change to
+  it. `pim-implementation-machine` does no modelling: it knows what a data model is, stores the decisions,
+  says what a change affects and turns agreed ones into Jira action points. Never write to the register
   from here; hand the rows over and let the machine capture them.
 - **Hand over each decision-log row as a register row, keeping the `decisions.md` ID:**
 
@@ -213,8 +214,9 @@ travels into it. Before that, the decision log is the record.
 - **The register assigns its own `DEC-` and `Q-` IDs.** The model ID is the cross-reference, never the
   key. Name the element type each decision lands on (`Entity/structure`, `Family/template`,
   `Value list` …) so the machine can fill Affects.
-- **Changing an agreed decision goes through the machine first.** It runs the impact assessment; the
-  Data Model File changes after the decision is agreed. `rebuild` and `remigrate` rows always get one.
+- **Changing an agreed decision: design the change here, then ask the machine for its impact.** The
+  Data Model File changes after the change is agreed. `rebuild` and `remigrate` rows always get an impact
+  assessment.
 
 ## Feedback
 
