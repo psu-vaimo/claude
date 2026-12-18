@@ -1,6 +1,6 @@
 ---
 name: abilities
-description: Analyse an organisation's product information (PX/PXM/PIM) practice, prep or run a discovery workshop, or continue building Pontus' generalised Product Information Ability Model. Use for "analyse this organisation's PIM/PXM setup", "what should I ask in this discovery", "does this client need a DAM", "prep a PX workshop", "evaluate this requirements register", or any work extending the ability model itself. The model is a reference file this skill consults, not something to recite from memory.
+description: Analyse an organisation's product information (PX/PXM/PIM) practice, prep or run a discovery workshop, or continue building Pontus' generalised Product Information Ability Model. Use for "analyse this organisation's PIM/PXM setup", "what should I ask in this discovery", "does this client need a DAM", "prep a PX workshop", "evaluate this requirements register", or any work extending the ability model itself. The model is a reference file this skill consults, not something to recite from memory. Not for drafting or reviewing the Discovery Report document itself: that is discovery-report.
 ---
 
 # PX Analyst

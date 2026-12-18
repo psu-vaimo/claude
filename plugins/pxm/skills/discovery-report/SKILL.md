@@ -1,6 +1,6 @@
 ---
 name: discovery-report
-description: Write, review or fill in a PIM Discovery Report — the client-signed output of a PIM discovery. Use for "let's write section 11", "draft the executive summary", "what sections are still weak", "turn these workshop notes into the As-Is section", "write up the happy flow", "review this discovery report", "which pain points have no requirement", or any drafting against the Discovery Report structure. Section numbers and names are fixed by the template; the skill consults the section register rather than inventing structure.
+description: Write, review or fill in a PIM Discovery Report — the client-signed output of a PIM discovery. Use for "let's write section 11", "draft the executive summary", "what sections are still weak", "turn these workshop notes into the As-Is section", "write up the happy flow", "review this discovery report", "which pain points have no requirement", or any drafting against the Discovery Report structure. Section numbers and names are fixed by the template; the skill consults the section register rather than inventing structure. For workshop prep, what to ask, or analysing the organisation before writing, use abilities.
 ---
 
 # PIM Discovery Report
