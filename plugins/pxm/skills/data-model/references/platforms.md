@@ -177,6 +177,33 @@ Two further findings that bite:
 
 Entry and property ceilings are tenant-configured and unpublished — ask, do not assume.
 
+## Bluestone — *Verified from the help center, not against an instance*
+
+**Product-centric, with a three-level hierarchy and categories as the attribute contract.** Object types
+are Single, Variant, Variant group, Family and Bundle. Family → Variant group → Variant, with Family
+optional; a variant belongs to exactly one group and inherits the group's Variant Level Attributes
+(VLA). Bundles sit outside the hierarchy and cannot nest.
+
+- **There is no family object.** The closest contract is **Category-Level Attributes (CLA)**: a category
+  node defines the attributes its products get. A product in several categories gets the union
+  (*inferred, confirm*). Design a classification tree and you have designed the contract.
+- **Context, not channel plus locale.** A context is a channel or market view of values with its **own
+  publish state**; there is one base context by default. Language appears to be a context rather than a
+  separate dimension (*inferred, confirm*). Attributes are global (one value) or context-aware.
+- **No measurement type with units.** Unit goes in a second attribute or the label.
+- **Compound attributes** are computed from other values and not editable. **Column and Matrix**
+  (table-like) types have limited import, export, filter and bulk edit, and are not counted in
+  completeness.
+- **Completeness is advisory.** Completeness requirements (attribute has value, % of a group filled,
+  assets with a label, image size and DPI, relations of a type, added to a category) score products per
+  category and catalog, but **an unmet requirement does not block sync**. If the design needs a hard
+  gate, it has to be built.
+- Relations are one-way or two-way, with attributes on relations as an extension. Several catalogs,
+  each with its own tree and access policies. Webhooks on events.
+
+Sources: help.bluestonepim.com — the-data-model, attribute-types-1, completeness-requirement-types,
+webhooks. Limits are not published there.
+
 ## Commerce platforms — *Verified*
 
 **Adobe Commerce.** EAV for products, categories and customers; sales and quote tables are flat.
@@ -214,6 +241,10 @@ often makes a design impossible. Variants 2,048 per product (legacy REST still c
   classification tree and navigation tree cannot be built.
 - Metafields: 256 definitions per resource type per app, 50 pinned, 64KB values, list types max 128
   items. Metaobjects: 128 definitions per app, 1M entries each.
+- **Markets scope assortment and price, not values.** A market's catalog sets which products show and
+  their price list; content varies only by translation (per language, shared across markets) or by a
+  market-plus-language localization. A value that varies by channel in the PIM has no home: pick one,
+  or split it into separate metafields.
 
 **Secondary platforms, briefly.** *Pimcore* — Classes and Data Objects, Field Collections, Objectbricks,
 Classification Store for attribute breadth; variants are child objects with field-level inheritance;
@@ -260,7 +291,8 @@ The list to check a design against before promising it on a platform.
 7. **Option-list size.** Akeneo degrades past ~100 and pushes to reference entities; inriver advises
    moving off CVL past ~500.
 8. **Completeness.** Family-driven and automatic in Akeneo, assembled from three mechanisms in inriver,
-   largely absent in commerce platforms.
+   category-driven and advisory (does not block sync) in Bluestone, largely absent in commerce
+   platforms.
 9. **Edition gating.** In Akeneo a whole class of design is unavailable below Enterprise.
 10. **Where the model lives at all.** A unification layer inverts the question — it projects a model it
     does not own.
