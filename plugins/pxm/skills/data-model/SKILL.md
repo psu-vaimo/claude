@@ -191,6 +191,31 @@ generated import file only when a platform is being configured.
 whom, and what remains open is a diagram — and the questions it cannot answer are exactly the ones asked
 first.
 
+## Hand-off to pim-implementation-machine
+
+Once the client project has a solution register (its project instructions link one), the decision log
+travels into it. Before that, the decision log is the record.
+
+- **Design here, record there.** This skill decides. `pim-implementation-machine` stores the decisions,
+  traces what they affect and turns agreed ones into Jira action points. Never write to the register
+  from here; hand the rows over and let the machine capture them.
+- **Hand over each decision-log row as a register row, keeping the `decisions.md` ID:**
+
+| Decision log | Register |
+|---|---|
+| `ID` (`VARY-03`) | Decisions · Model decision. Until the register has that column, start Title with it: `VARY-03 · two variant levels` |
+| `Decision`, `Choice` | Title, Decision |
+| `Basis`, `Revisit when`, `Reversing` | Context |
+| `Whom` | Decided by |
+| `draft` · `confirmed` · `refuted` | Status Proposed · Agreed · Rejected |
+| `open`, empty `Choice` | Open questions row, Status Open, Owner = `Whom` |
+
+- **The register assigns its own `DEC-` and `Q-` IDs.** The model ID is the cross-reference, never the
+  key. Name the element type each decision lands on (`Entity/structure`, `Family/template`,
+  `Value list` …) so the machine can fill Affects.
+- **Changing an agreed decision goes through the machine first.** It runs the impact assessment; the
+  Data Model File changes after the decision is agreed. `rebuild` and `remigrate` rows always get one.
+
 ## Feedback
 
 Send feedback on this skill to Pontus Sundén: what failed, what was missing, with the client kept anonymous.
