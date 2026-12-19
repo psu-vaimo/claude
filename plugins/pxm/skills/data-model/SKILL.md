@@ -70,9 +70,9 @@ workbench, unification and delivery, or presentation and transaction. `platforms
 
 **A commerce platform needs what it must render, filter, search on and sell — not the model.** Copying a
 PIM model into one doubles the maintenance surface, puts enrichment in the wrong tool and creates a
-second master nobody declared. A unification layer inverts the question entirely: it projects a model it
-does not own, so on that kind of engagement you still need a system of record, **and you own two
-models.**
+second master nobody declared. A unification layer inverts the question entirely: it has its own model
+(Occtoo: source, card and destination models) but is authoritative for none of the values it maps in, so
+on that kind of engagement you still need a system of record, **and you own two models.**
 
 ## Seeing the whole picture before deciding any of it
 
