@@ -18,6 +18,7 @@ has to serve the To-Be.**
 | `references/deliverable.md` | **The output.** The four levels, the Data Model File sheet by sheet, and the registers that are usually missing. |
 | `references/draft-model.md` | **The pre-step.** Picking 10–20 articles, configuring a sandbox PIM around them, and running the To-Be workflow workshop in it. Read before building a draft. |
 | `references/sources.md` | **The citations**, graded. Read before quoting a rule to a client. |
+| `references/generic-model.md` | **The neutral vocabulary** (gdm v1.0): entities, Ord types and a system-by-concept table. Read when stating a client model before mapping it to a system. |
 
 **Load the file you need — do not answer from memory.** The decisions carry IDs (`VARY-03`, `SCOPE-01`)
 and the platform limits carry numbers; both drift badly when recalled rather than read.
@@ -69,9 +70,9 @@ workbench, unification and delivery, or presentation and transaction. `platforms
 
 **A commerce platform needs what it must render, filter, search on and sell — not the model.** Copying a
 PIM model into one doubles the maintenance surface, puts enrichment in the wrong tool and creates a
-second master nobody declared. A unification layer inverts the question entirely: it projects a model it
-does not own, so on that kind of engagement you still need a system of record, **and you own two
-models.**
+second master nobody declared. A unification layer inverts the question entirely: it has its own model
+(Occtoo: source, card and destination models) but is authoritative for none of the values it maps in, so
+on that kind of engagement you still need a system of record, **and you own two models.**
 
 ## Seeing the whole picture before deciding any of it
 
