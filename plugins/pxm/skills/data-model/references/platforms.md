@@ -48,7 +48,7 @@ needs to know, and write that down as part of the model.
 | Channel | Channel *(value scope)* | Channel *(structure)* | Website / store view | Destination |
 | Locale | Locale | LocaleString field | Store view | — |
 | Association | Association type | LinkType | Related products | Link |
-| Asset | Asset family *(EE)* | Resource entity | Media | Media entity |
+| Asset | Asset family *(EE)*; product family on CE | Resource entity | Media | Media entity |
 | Completeness | Family-driven, per channel + locale | Completeness Group | *Usually absent* | — |
 
 **The two biggest non-equivalences in that table** are `Family` and `Channel`, and both cause real
@@ -94,6 +94,37 @@ provided the model fits its shape.
 and granular permissions are **Enterprise-only**. A Community-edition client cannot build a
 reference-entity design at all, which means `THING-01` has a different answer depending on what they
 bought. Establish the edition before modelling, not after.
+
+**Assets as products — when there is no Asset Manager.** *Pattern verified on one client instance;
+edition scope Unverified.* On Community (and any edition or plan without Asset Manager — confirm
+Growth/SaaS on the client's contract) the logical `Asset` has no native home. The working answer is to
+model assets as products:
+
+- **Families per asset kind**, e.g. `asset_image`, `asset_file`, `asset_video`. Never in a product family.
+- **A media attribute holds the file** (image or file type); for video, usually a URL text attribute.
+- **Metadata are ordinary attributes** on those families: alt text and caption (localizable), rights,
+  expiry, photographer, usage. They get completeness, which is the one thing this beats Asset Manager on.
+- **Link asset to product** by an association type (`product_image`, `product_document`), or a text/
+  multi-select attribute holding asset identifiers where order or role per link matters. Associations
+  carry no order and no per-link fields.
+- Keep assets in their own category tree or out of every channel tree, so no product export picks them up.
+
+Costs, to record as a compromise:
+
+- **Completeness and counts mix.** Asset products appear in grids, product counts, exports and any
+  licence or performance envelope sized on product numbers. Filter by family everywhere.
+- **No transformations, no naming-convention auto-linking, no CDN renditions.** Resizing and format
+  variants move to the DAM, the integration or the channel.
+- **Permissions follow category and family**, the same coarse grain as products. On CE there is no
+  granular permission at all.
+- **One file per product value.** Renditions or language versions of one asset need either several
+  attributes or several products.
+- **Migration path.** Moving to Enterprise or SaaS Asset Manager is a remodel, not an upgrade: asset
+  families recreated, files re-imported, every link rebuilt as an asset-collection attribute, and the
+  asset products deleted. Keep asset codes stable and links explicit so it can be scripted.
+
+*Example: a university on a customised CE instance runs `asset_image`, `asset_file` and `asset_video`
+as product families beside courses, contacts and content blocks — same pattern, outside product data.*
 
 ## inriver — *Verified, with gaps*
 
