@@ -18,6 +18,7 @@ has to serve the To-Be.**
 | `references/deliverable.md` | **The output.** The four levels, the Data Model File sheet by sheet, and the registers that are usually missing. |
 | `references/draft-model.md` | **The pre-step.** Picking 10–20 articles, configuring a sandbox PIM around them, and running the To-Be workflow workshop in it. Read before building a draft. |
 | `references/sources.md` | **The citations**, graded. Read before quoting a rule to a client. |
+| `references/generic-model.md` | **The neutral vocabulary** (gdm v1.0): entities, Ord types and a system-by-concept table. Read when stating a client model before mapping it to a system. |
 
 **Load the file you need — do not answer from memory.** The decisions carry IDs (`VARY-03`, `SCOPE-01`)
 and the platform limits carry numbers; both drift badly when recalled rather than read.
