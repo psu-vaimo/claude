@@ -18,6 +18,9 @@ without families, families without variants, variants without knowing what a pro
 | **Reversing** | What it costs to change after go-live. `rename` — a config change, no data moves. `remap` — values must be transformed, the shape holds. `remigrate` — records must be reloaded. `rebuild` — the model is genuinely different and everything downstream changes with it. |
 | **Relates** | The ability in the `abilities` register this decision serves. |
 
+In a `pim-implementation-machine` register, the ID is the Decisions tab's **Catalogue ID**, `Decided by`
+is **Decided by type** and `Reversing` is **Reversing cost**. `SKILL.md` has the full mapping.
+
 **Spend time in proportion to the `Reversing` column.** A `rebuild` decision deserves a workshop; a
 `rename` decision deserves five minutes and a convention.
 
