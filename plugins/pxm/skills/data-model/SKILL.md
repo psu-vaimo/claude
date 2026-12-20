@@ -13,7 +13,7 @@ has to serve the To-Be.**
 
 | File | For |
 |---|---|
-| `references/decisions.md` | **The instrument.** 70 decisions in twelve areas, in dependency order, each with who decides it, a default, and what reversing it costs. What you work through. |
+| `references/decisions.md` | **The instrument.** 73 decisions in twelve areas, in dependency order, each with who decides it, a default, and what reversing it costs. What you work through. |
 | `references/platforms.md` | **The constraints.** What Akeneo, inriver, Occtoo and the commerce platforms can and cannot express, and where the same design must be built differently. Read before promising anything. |
 | `references/deliverable.md` | **The output.** The four levels, the Data Model File sheet by sheet, and the registers that are usually missing. |
 | `references/draft-model.md` | **The pre-step.** Picking 10–20 articles, configuring a sandbox PIM around them, and running the To-Be workflow workshop in it. Read before building a draft. |
