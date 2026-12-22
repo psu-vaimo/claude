@@ -24,7 +24,7 @@ need it is one of the most expensive habits in this work.
 |---|---|---|
 | **System of record** | The whole model. It owns definitions, and the authoritative model lives here | ERP for commercial data, PIM for descriptive |
 | **Enrichment workbench** | The model plus workflow, completeness and permissions | PIM |
-| **Unification / delivery** | Identity resolution and an output shape. **Owns no definitions** | Occtoo, a data platform, a middleware layer |
+| **Unification / delivery** | Identity resolution and an output shape. **Own model, authoritative for no values** | Occtoo, a data platform, a middleware layer |
 | **Presentation / transaction** | Only what it must render, filter, search on and sell | Ecom, marketplace, app |
 
 **An ecom platform needs what it must render and transact on, not the model.** Copying a PIM model into
@@ -64,7 +64,9 @@ provided the model fits its shape.
 
 **Hard constraints that change a design:**
 
-- **Variant levels: one or two. There is no third.** Max 20 axes in total, max 10 per level.
+- **Variant levels: one or two. There is no third.** Axis limit depends on the version: v7 allows max 5
+  axes per family variant, SaaS (Serenity) max 20 axes in total and max 10 per level. Check the client's
+  version before designing around more than 5.
 - **A variant axis cannot be scopable or localizable.** This is the single most consequential constraint
   in the platform. An axis that legitimately varies by market cannot be an axis, and the design has to
   flatten into separate products instead.
@@ -325,8 +327,8 @@ The list to check a design against before promising it on a platform.
    category-driven and advisory (does not block sync) in Bluestone, largely absent in commerce
    platforms.
 9. **Edition gating.** In Akeneo a whole class of design is unavailable below Enterprise.
-10. **Where the model lives at all.** A unification layer inverts the question — it projects a model it
-    does not own.
+10. **Where the model lives at all.** A unification layer inverts the question — it maps source models
+    into its own, but owns none of the values.
 
 ## Recording the compromise
 
