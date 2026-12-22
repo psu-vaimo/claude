@@ -64,7 +64,9 @@ provided the model fits its shape.
 
 **Hard constraints that change a design:**
 
-- **Variant levels: one or two. There is no third.** Max 20 axes in total, max 10 per level.
+- **Variant levels: one or two. There is no third.** Axis limit depends on the version: v7 allows max 5
+  axes per family variant, SaaS (Serenity) max 20 axes in total and max 10 per level. Check the client's
+  version before designing around more than 5.
 - **A variant axis cannot be scopable or localizable.** This is the single most consequential constraint
   in the platform. An axis that legitimately varies by market cannot be an axis, and the design has to
   flatten into separate products instead.
