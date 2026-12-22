@@ -1,6 +1,6 @@
 # The decision register
 
-70 decisions in twelve areas. A data model is not a diagram, it is **this list of decisions**, and the
+73 decisions in twelve areas. A data model is not a diagram, it is **this list of decisions**, and the
 model is finished when every decision that matters for this client has been made, recorded and
 attributed.
 
@@ -17,6 +17,9 @@ without families, families without variants, variants without knowing what a pro
 | **Default** | What to assume when nothing argues otherwise. Not a recommendation — a starting position that makes the absence of a decision visible. |
 | **Reversing** | What it costs to change after go-live. `rename` — a config change, no data moves. `remap` — values must be transformed, the shape holds. `remigrate` — records must be reloaded. `rebuild` — the model is genuinely different and everything downstream changes with it. |
 | **Relates** | The ability in the `abilities` register this decision serves. |
+
+In a `pim-implementation-machine` register, the ID is the Decisions tab's **Catalogue ID**, `Decided by`
+is **Decided by type** and `Reversing` is **Reversing cost**. `SKILL.md` has the full mapping.
 
 **Spend time in proportion to the `Reversing` column.** A `rebuild` decision deserves a workshop; a
 `rename` decision deserves five minutes and a convention.
@@ -269,6 +272,7 @@ restructure; declining one is cheap. Be conservative here in a way it is safe to
 | `TREE-04` | Whether a product may sit at several nodes, and in several trees | judgement | several nodes, several trees | remap | `MODEL-09` |
 | `TREE-05` | Whether a node carries attributes or defaults that products inherit | judgement | no | remigrate | `MODEL-16` |
 | `TREE-06` | Whether products may sit on non-leaf nodes, and how deep the tree goes | judgement | leaf only | remap | `MODEL-09` |
+| `TREE-07` | Which version of an adopted or mapped standard is used, and when it is upgraded | client | the version recipients require, upgrades planned | remap | `DELIVER-13` |
 
 *`TREE-01`'s rule is **one tree per purpose, name the purpose, and map between them rather than merging
 them.** There are usually three and they are genuinely different in shape as well as in use:*
@@ -292,6 +296,14 @@ Borrow the distinction even when nothing in the stack speaks RDF.*
 *`TREE-05` is `remigrate` and usually answered no, but it is worth asking deliberately because when it
 is right it removes a great deal of manual work. Category-level defaults are powerful and they make
 provenance murky — a value nobody typed, that changes when somebody moves a product.*
+
+*`TREE-03` picks the standard and leaves the version open, and the version is a decision of its own.
+Classification standards release new versions that add, split and retire classes and features, so every
+upgrade is a `remap` of the class and feature mapping, and the `DESCRIBE` reuse built on it. **Record the
+version on the tree, not in someone's head.** Pick it from what the recipients accept rather than from
+what is newest, since a recipient that lags forces two versions in parallel or a mapping per delivery.
+Say who decides the next upgrade and what triggers it, or it is decided by whichever recipient changes
+first.*
 
 ---
 
@@ -320,14 +332,27 @@ nobody notices until a customer does.*
 | `READY-02` | Whether readiness differs by lifecycle state as well as by channel | judgement | yes | rename | `QUALITY-02` |
 | `READY-03` | Which attributes are required, in which family, for which channel | judgement | from channel specifications | rename | `QUALITY-01` |
 | `READY-04` | Whether readiness measures the record being filled or the content being good | judgement | filled, with content measured separately | remap | `MEASURE-07` |
+| `READY-05` | Per output, whether it is produced from a record that is not ready, and how the gaps show | client | withheld until ready | rename | `QUALITY-01` |
 
-*All four are `rename`, which makes this the cheapest area to get wrong and therefore the one worth
-deciding properly — there is no excuse for deferring a decision that costs nothing to revise. Where a
+*All but `READY-04` are `rename`, which makes this the cheapest area to get wrong and therefore the one
+worth deciding properly — there is no excuse for deferring a decision that costs nothing to revise. Where a
 channel publishes its own specification, `READY-03` is already written and the client cannot argue with
 it.*
 
 *`READY-04` keeps the audit's second rule alive inside the model: a completeness score that counts
 `N/A` as filled will report a healthy catalogue forever.*
+
+*`READY-05` decides what readiness does at the moment of output. A webshop withholds a product that is
+not ready; a shelf label or a datasheet is often wanted anyway, with empty fields printed blank or empty
+sections hidden, so the people who see it notice the gap. Both are right for their output, which is why
+it is decided per output. **Say which it is and write it down:** an output that ignores readiness turns
+`READY-01` for that channel into a report, not a gate, and without the record the business asks why
+completeness exists at all. Decide too whether a gap prints visibly or is hidden, since a hidden gap is
+never fixed.*
+
+*Who fixes the values a recipient rejects is not a model decision. It is a responsibility, and belongs
+with `ORGANISE-22` in `abilities`. The model's part is `READY-03`: make the recipient's mandatory fields
+required for that channel, so a rejection shows up as a completeness gap before the file is sent.*
 
 ---
 
@@ -349,6 +374,11 @@ is not the master.*
 *`OWN-02` is worth stating as its own line rather than inferring it from `OWN-01`. A model that never
 says what it excludes gets asked to hold stock levels, prices and order history within a year.*
 
+*When the legacy system stops being master, and what is frozen in it, is a migration cutover, not a
+model decision. It belongs in the migration plan that `data-audit` sizes and with `MIGRATE-03` in
+`abilities`. The model's part is that `OWN-01` describes the state after cutover. Where the old and new
+systems run side by side, state for that period which one masters each field, or both will be edited.*
+
 ---
 
 ## LIFECYCLE — what happens over time
@@ -360,6 +390,7 @@ says what it excludes gets asked to hold stock levels, prices and order history 
 | `LIFECYCLE-03` | Whether previous versions of values and documents are kept, and for how long | client | kept for regulated content | remigrate | `MODEL-10` |
 | `LIFECYCLE-04` | The identifier scheme, and whether retired identifiers are ever reused | client | never reused | rebuild | `MODEL-19` |
 | `LIFECYCLE-05` | How a change to the model itself is assessed before it is made | judgement | impact assessed, then changed | rename | `MODEL-18` |
+| `LIFECYCLE-06` | Whether a change to content already published, by a person or a source system, is held for approval before it reaches a channel, and who approves | client | no hold, except regulated content | remap | `ORGANISE-14` |
 
 *`LIFECYCLE-02` is the verb everyone skips, in the model as much as in the workflow. A product that
 cannot be retired cleanly becomes a data quality problem that grows, and everything pointing at it —
@@ -375,3 +406,10 @@ shows up as a placeholder where the key should be. The new system then has to cr
 identifier, which makes it a `LIFECYCLE-04` decision for the PIM, not an inheritance from the ERP. Decide
 its format, and that it is never reused, before migrating the groupings, or the migration will invent one
 per run.*
+
+*`LIFECYCLE-06` is a change to one value, not a state of the product, which is why `LIFECYCLE-01` does
+not answer it. If changes are held, the model must keep the pending value next to the published one
+until someone approves it, and say which fields and which writers the hold applies to. A source system
+writing a field the PIM also edits is the hard case: holding its changes for approval is a second answer
+to `OWN-03`, and usually the worse one. **Prefer one master per field over approving a second writer.**
+Who builds the approval workflow, and who sits in it, is delivery and governance, not model.*

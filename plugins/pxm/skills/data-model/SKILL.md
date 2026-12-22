@@ -1,6 +1,6 @@
 ---
 name: data-model
-description: Design a product data model — decide what a product is, how it varies, what describes it, and how it is expressed in a specific system (Akeneo, inriver, Occtoo, a commerce platform). Use for "data model", "datamodell", "design the model", "how should we model this", "variant or separate product", "should this be a reference entity", "how many families", "attribute list for the new PIM", "section 9", "data model workshop", "model this in Akeneo/inriver/Occtoo", "draft data model", "draft model", "utkast datamodell", "set up a sandbox PIM for the workshop", "pick the sample articles", "To-Be workshop in the PIM". Works from a data-audit profile where one exists; complements the abilities skill, which finds what the organisation needs the model to do. Once a client project tracks decisions in a solution register, record agreed model decisions there through pim-implementation-machine.
+description: Design a product data model — decide what a product is, how it varies, what describes it, and how it is expressed in a specific system (Akeneo, inriver, Occtoo, a commerce platform). Use for "data model", "datamodell", "design the model", "how should we model this", "variant or separate product", "should this be a reference entity", "how many families", "attribute list for the new PIM", "section 9", "data model workshop", "model this in Akeneo/inriver/Occtoo", "draft data model", "draft model", "utkast datamodell", "set up a sandbox PIM for the workshop", "pick the sample articles", "To-Be workshop in the PIM". Works from a data-audit profile where one exists; complements the abilities skill, which finds what the organisation needs the model to do. Once a client project has a pim-implementation-machine solution register, write model decisions to its Decisions tab instead of keeping a separate decision log.
 ---
 
 # PX Data Model
@@ -13,7 +13,7 @@ has to serve the To-Be.**
 
 | File | For |
 |---|---|
-| `references/decisions.md` | **The instrument.** 70 decisions in twelve areas, in dependency order, each with who decides it, a default, and what reversing it costs. What you work through. |
+| `references/decisions.md` | **The instrument.** 73 decisions in twelve areas, in dependency order, each with who decides it, a default, and what reversing it costs. What you work through. |
 | `references/platforms.md` | **The constraints.** What Akeneo, inriver, Occtoo and the commerce platforms can and cannot express, and where the same design must be built differently. Read before promising anything. |
 | `references/deliverable.md` | **The output.** The four levels, the Data Model File sheet by sheet, and the registers that are usually missing. |
 | `references/draft-model.md` | **The pre-step.** Picking 10–20 articles, configuring a sandbox PIM around them, and running the To-Be workflow workshop in it. Read before building a draft. |
@@ -188,36 +188,53 @@ Discovery Report for the high-level model, loaded from `discovery-report`; the D
 and its sandbox for the draft, from `draft-model.md`; the Data Model File for the detailed one; a
 generated import file only when a platform is being configured.
 
-**Whatever the level, ship the decision log with it.** A model without a record of what was decided, by
+**Whatever the level, ship the decision log with it** (or a link to the register's Decisions tab). A model without a record of what was decided, by
 whom, and what remains open is a diagram — and the questions it cannot answer are exactly the ones asked
 first.
 
-## Hand-off to pim-implementation-machine
+## Writing to the pim-implementation-machine register
 
-Once the client project has a solution register (its project instructions link one), the decision log
-travels into it. Before that, the decision log is the record.
+When the client has a solution register, **it is the decision log**. Write each decision to its
+Decisions tab and keep no log of your own: two logs for the same choices drift apart. Wherever this skill
+or its references say decision log, read the register. Without a register, for example in a pre-sales
+discovery, keep the decision log as before.
+
+**Finding the register.** Look for a register link in the project instructions or project files. None
+found: ask whether the client has one. Open its Setup tab to confirm it is a machine register before
+writing. No answer: keep the log and hand it over at setup.
 
 - **All data model work stays here.** This skill designs the model, decides, and designs every change to
-  it. `pim-implementation-machine` does no modelling: it knows what a data model is, stores the decisions,
-  says what a change affects and turns agreed ones into Jira action points. Never write to the register
-  from here; hand the rows over and let the machine capture them.
-- **Hand over each decision-log row as a register row, keeping the `decisions.md` ID:**
+  it. `pim-implementation-machine` does no modelling: it says what a change affects and turns agreed
+  decisions into Jira action points.
+- **Write a decision-log row as a Decisions row, keeping the `decisions.md` ID:**
 
-| Decision log | Register |
+| Decision log | Decisions tab |
 |---|---|
-| `ID` (`VARY-03`) | Decisions · Model decision. Until the register has that column, start Title with it: `VARY-03 · two variant levels` |
+| `ID` (`VARY-03`) | Catalogue ID |
+| `Decided by` in `decisions.md` | Decided by type: `evidence` · `judgement` · `client` |
+| `Reversing` | Reversing cost: `rename` · `remap` · `remigrate` · `rebuild` |
 | `Decision`, `Choice` | Title, Decision |
-| `Basis`, `Revisit when`, `Reversing` | Context |
+| `Basis`, `Revisit when` | Context |
 | `Whom` | Decided by |
-| `draft` · `confirmed` · `refuted` | Status Proposed · Agreed · Rejected |
-| `open`, empty `Choice` | Open questions row, Status Open, Owner = `Whom` |
+| `draft` · `confirmed` | Status Proposed · Agreed |
+| `refuted` | Status Rejected. The row that replaces it names it in Supersedes |
+| `open`, empty `Choice` | Open questions row, Status Open, Owner = `Whom`, Question starts with the Catalogue ID |
 
-- **The register assigns its own `DEC-` and `Q-` IDs.** The model ID is the cross-reference, never the
-  key. Name the element type each decision lands on (`Entity/structure`, `Family/template`,
-  `Value list` …) so the machine can fill Affects.
+- **Write only those columns.** Take the next free `DEC-` or `Q-` ID. ID, Affects, Impact assessment,
+  Elements, Dependencies and every other tab belong to the machine: never edit them. Where the register
+  has no Catalogue ID, Decided by type or Reversing cost column yet, start Title with the ID
+  (`VARY-03 · two variant levels`) and put the other two in Context.
+- **Follow the machine's write rules.** Show the rows as one table, write after confirmation, one append
+  per tab, re-read after writing to catch duplicate IDs. Name the element type each decision lands on
+  (`Entity/structure`, `Family/template`, `Value list` …) so the machine can fill Affects.
 - **Changing an agreed decision: design the change here, then ask the machine for its impact.** The
   Data Model File changes after the change is agreed. `rebuild` and `remigrate` rows always get an impact
   assessment.
+
+**Importing an existing log at machine setup.** Each log row becomes a Decisions row by the table above,
+with Date = the date it was decided and Source = the Data Model File or Draft Model File it came from.
+`confirmed` rows import as Agreed with Impact assessment `no IA`. Open rows import as Open
+questions. Then stop updating the log.
 
 ## Feedback
 
