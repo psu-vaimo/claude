@@ -25,7 +25,7 @@ Run these and keep only what concerns today or needs action:
 - **Calendar:** today's events. Keep time, title, attendees' domains, the user's response. Skip declined and personal blocks.
 - **Mail:** Gmail threads in the inbox from the last working day (since Friday on a Monday) where someone is waiting on the user: direct questions, requests, unanswered threads addressed to them. Skip newsletters, notifications and CC-only threads. Open each thread and skip it when the latest message is from the user, or the user has replied (including from Sent) after the message that asked them. Only keep a thread if someone wrote again after the user's reply and is waiting on them.
 - **Slack:** mentions and DMs since the last working day that the user hasn't answered (search `to:me`, `@mentions`, then check the thread for a later reply from the user).
-- **NOTES tasks:** every task not done (`[ ]` or `[-]` with `+task`) across NOTES, from `query("+task ([ ] | [-])")` through pen, and anything on today's day node already (`^journal-YYYY-MM-DD`).
+- **NOTES tasks:** every task not done (`[ ]` or `[-]` with `+task`) across NOTES, from `query("+task ([ ] | [-])")` through pen, and anything on today's day node already (`^date-YYYY-MM-DD`).
 - **Stash:** every item under `^stash` (pen's "Stash").
 
 Never quote message contents at length. A short reference ("Anna, client X, data import question") is enough.
