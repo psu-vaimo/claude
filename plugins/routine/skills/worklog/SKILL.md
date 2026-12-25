@@ -42,7 +42,7 @@ Search narrowly by date. Never read whole inboxes or channels. Never quote messa
 5. **Jira activity**: `issue in updatedBy(currentUser(), "YYYY-MM-DD", "YYYY-MM-DD+1")` with changelog, keep only the user's own changes and comments. Fallback: `(assignee = currentUser() OR reporter = currentUser()) AND updated >= "YYYY-MM-DD"`, filter changelog by author.
 6. **Slack**: the user's sent messages only, `from:me on:YYYY-MM-DD`.
 7. **Gmail**: sent only, `in:sent after:YYYY/MM/DD before:YYYY/MM/DD+1`.
-8. **NOTES** (through the pen skill): `history` for commits on the date (their times are good anchors), the day node `^journal-YYYY-MM-DD`, and `+meeting` nodes with `date::` that day. A task with a project is good evidence of what the work was about. NOTES is read only in this skill.
+8. **NOTES** (through the pen skill): `history` for commits on the date (their times are good anchors), the day node `^date-YYYY-MM-DD`, and `+meeting` nodes with `date::` that day. A task with a project is good evidence of what the work was about. NOTES is read only in this skill.
 9. **GitHub** (`gh` CLI): always as the work account in `github` on `^me` (written `GHUSER` below), never `@me`, since `gh` may be logged into a private account. Run each search with that account's token, `GH_TOKEN=$(gh auth token --user GHUSER) gh search ...`, so private work repos are visible without switching the active account:
    - commits: `gh search commits --author=GHUSER --committer-date=YYYY-MM-DD --json repository,sha,commit`
    - PRs opened or updated: `gh search prs --author=GHUSER --updated=YYYY-MM-DD --json repository,number,title,updatedAt`

@@ -8,4 +8,4 @@ The Ordlang CLI (`ord`, from `psu/Ordlang`) checks your work. It implements one 
 - `ord graph --today <date> <dir>` shows owners, types, IDs, states and resolved references.
 - `ord fmt --labels <file>` prints a file in canonical form; `ord dump --labels <file>` shows how it reads.
 
-Through the pen MCP server, Ord files are read with `read_md` and edited with `commit_edits`, with the same rules as above; the `pen` skill says how.
+Through the pen MCP server, Ord files are read with `read_md`, edited with `commit_edits` and checked with `check_ord`, with the same rules as above; the `pen` skill says how.
