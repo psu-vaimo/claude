@@ -23,7 +23,7 @@ Fix every error you caused. Fix warnings you caused unless the user wants the te
 |---|---|---|
 | `M10` | A second `_label`, `_id`, `_state` or `_mirror` on one node | Remove one, e.g. a `_state::` line under a `[x]` node |
 | `M11.1` | A `_name` value written on a node | Remove it: `_name` is read from the label |
-| `M11.2` | A `_file` value written on a node | Remove it: `_file` is the path of the node's file |
+| `M11.2` | A `_file` value, or a field under it, written on a node | Remove it: `_file` is read from the node's file |
 | `M14.1` | A CSV `_parent` cell names a node owned by indentation | Point at a top-level node |
 | `M14.3` | A CSV `_children` cell, which is ignored | Put a `_parent` cell on each child row instead |
 | `M15` | An ownership loop through `_parent` cells | Break the loop |
@@ -37,7 +37,10 @@ Fix every error you caused. Fix warnings you caused unless the user wants the te
 | `M23.1` | A label matches no node (of the field's types) | Fix the spelling, create the node, or reference by ID |
 | `M23.2` | A label matches several nodes | Reference by ID |
 | `M26` | A state that is neither built in nor defined by the node's types | Use a defined state or define it |
-| `M27.1`, `M28.1`, `M28.2` | A malformed custom state, or a marker built in or already used | Fix the type's `state` setting |
+| `M27.1`, `M28.1`, `M28.2` | A malformed custom state, a base that isn't built in, or a marker built in or used already | Fix the state's line under the type's `custom states` field |
+| `M27.2` | A value on a state's key line or on the `custom states` line, or a line under a state other than one `marker`, one `base` and `description`; it is ignored | Remove it, or move the value to `marker` or `base` |
+| `M27.3` | A second `custom states` field, or a `state` field, the earlier form (one line, its states between `\|`, or field lines), read only until the next version | Move the states into one `custom states` field, a field line each with `marker` and `base` under it |
+| `M28.3` | A `marker` that isn't one character, as `[r]`; the state has no marker | Write the character alone: `marker:: r` |
 | `M39` | `key:: =(…)` on a setting of a type, tag or field definition, of a search other than `footer`, or of a `+_formula` node other than `formula` | Remove it; formulas go under a type's `fields::`, in a field definition's `value` or `valid`, in a `+_formula` node's `formula`, or on an ordinary node's field |
 | `M40` | Error: a value fails its field's `valid` check | Fix the value (it is kept as written) |
 | `M41.1` | A `+_formula` node's `name` isn't a `$` name, or is a function's, e.g. `sum` | Rename it |
@@ -52,7 +55,7 @@ Fix every error you caused. Fix warnings you caused unless the user wants the te
 | `M55.1` | Two `+_field` nodes for one key | Merge them |
 | `M55.2` | A `+_field` for a system field | Remove it |
 | `M55.3` | A `+_field` without a `key` | Add `key::` |
-| `M58.1` | A type lists a `+_field` key with a value or child lines, or calculates a system field such as `_label` | Move the settings to the field definition node; don't calculate `_label` |
+| `M58.1` | A type lists a `+_field` key with a value or child lines, or gives a system field such as `_label` a value | Move the settings to the field definition node; don't calculate `_label`. `_name` takes a whole template only, `<<Title ({year})>>` |
 | `M87.1` | A node writes a field its type calculates | Remove the line: the value is calculated |
 | `M87.2` | A calculated field's definition has a nested field, or a definition has a formula alone on a child line | Write the formula on the key's line; drop the nested field |
 | `M92` | A name or key of your own that starts with `_`, as `_due::`, `+_task`, `#_x` or `^_x` | Drop the `_`: it is only for system fields and system types |
