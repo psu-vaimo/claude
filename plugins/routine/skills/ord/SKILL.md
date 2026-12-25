@@ -55,7 +55,7 @@ Marks are shorthand for system fields, whose keys start with `_`. They can be wr
 | `+task` | type | `[_types:: task]` |
 | `#urgent`, `#project/apollo` | tag, nested with `/` | `[_tags:: urgent]` |
 | `[#Ord notes]` | a tag that is more than a name | `[_tags:: Ord notes]` |
-| `^t9x1` | ID, one per node | `[_id:: t9x1]` |
+| `^t9x1` | ID, one per node. `^~$id()` is a one-time formula that tools replace with an ID | `[_id:: t9x1]` |
 | `[[Label]]`, `[[t9x1]]`, `[[Label^t9x1]]` | link to another node by label, ID or both | `[_reference:: [[Label]]]` |
 | `https://…`, `./file.pdf`, `<./my file.pdf>`, `[text](url)` | link to a URL or file; `<…>` for a path with spaces; may follow `(` or `[` | `[_url:: …]` |
 | `=(net * 1.25)` | a computed value | `[_result:: =(net * 1.25)]` |
@@ -204,7 +204,7 @@ Right:
 
 Version 0.10.0-draft, 2026-12-17.
 
-This guide is informative. It tells a language model, or a tool that writes for one, how to read and write Ord so that its edits look like something a careful person typed. It follows the specs of the same version: [Ord specification](https://github.com/ordlang/ord/blob/e4267e5d2fab6ea48540d15c465e21b99e471fc2/Ord_Specification.md) (rules C, L, F), [Semantics](https://github.com/ordlang/ord/blob/e4267e5d2fab6ea48540d15c465e21b99e471fc2/Semantics.md) (rules M), [CSV mapping](https://github.com/ordlang/ord/blob/e4267e5d2fab6ea48540d15c465e21b99e471fc2/CSV_mapping.md) (rules V) and [JSON mapping](https://github.com/ordlang/ord/blob/e4267e5d2fab6ea48540d15c465e21b99e471fc2/JSON_mapping.md), and the informative [Ord web editor](https://github.com/ordlang/ord/blob/e4267e5d2fab6ea48540d15c465e21b99e471fc2/Ord_web_editor.md) (rules E, and M88, M89, M95 and M96), which says what the reference editor does with a workspace: settings, pins, built-in nodes and date nodes. Those are tool features, not the language: a file means the same without them. Rule IDs are given so you can look them up. Where this guide and a spec disagree, the spec wins, and the guide has a bug.
+This guide is informative. It tells a language model, or a tool that writes for one, how to read and write Ord so that its edits look like something a careful person typed. It follows the specs of the same version: [Ord specification](https://github.com/ordlang/ord/blob/58890fd1d3c2d8e57df26b4189e9fc884c02088e/Ord_Specification.md) (rules C, L, F), [Semantics](https://github.com/ordlang/ord/blob/58890fd1d3c2d8e57df26b4189e9fc884c02088e/Semantics.md) (rules M), [CSV mapping](https://github.com/ordlang/ord/blob/58890fd1d3c2d8e57df26b4189e9fc884c02088e/CSV_mapping.md) (rules V) and [JSON mapping](https://github.com/ordlang/ord/blob/58890fd1d3c2d8e57df26b4189e9fc884c02088e/JSON_mapping.md), and the informative [Ord web editor](https://github.com/ordlang/ord/blob/58890fd1d3c2d8e57df26b4189e9fc884c02088e/Ord_web_editor.md) (rules E, and M88, M89, M95 and M96), which says what the reference editor does with a workspace: settings, pins, built-in nodes and date nodes. Those are tool features, not the language: a file means the same without them. Rule IDs are given so you can look them up. Where this guide and a spec disagree, the spec wins, and the guide has a bug.
 
 It is released with the specs: a change to a spec that changes how Ord is written changes this guide and the brief in the same commit. The brief is also published at https://ordlang.org/brief.md, built from this folder. Tools that copy it, such as a Claude skill, pin it by version and check that their copy is unchanged.
 
@@ -270,7 +270,7 @@ More detail, loaded when needed:
 - **Ownership (M13 to M16).** A node's owner is the node it is indented under, or a CSV `_parent` cell. Ownership never loops.
 - **Searches (M60 to M65).** A line `? query`, with its view settings as field lines under it. See [references/queries.md](references/queries.md).
 - **Date nodes (Ord web editor E1).** Day nodes are ordinary nodes found by ID, not by place: `Monday 12, 2026 ^date-2026-10-12`, under a week (`^date-2026-W42`) or a month (`^date-2026-10`). Which file holds them is up to the tool; see [references/recipes.md](references/recipes.md).
-- **One-time formulas (L32, M85).** `~$date()` or `~(expr)` is evaluated once and replaced in the file by its value. When you write a file yourself, write the value: `due:: 2026-10-23`. On a type, `~` makes a value each node gets once: `_id:: ~("BE" & $seq(3))`.
+- **One-time formulas (L32, M85).** `~$date()` or `~(expr)` is evaluated once and replaced in the file by its value. When you write a file yourself, write the value: `due:: 2026-10-23`. On a type, `~` makes a value each node gets once: `_id:: ~("BE" & $seq(3))`. After `^`, it gives the node its ID: `Fix login ^~("BE" & $seq(3))` becomes `Fix login ^BE007`, and `^~$id()` a random one (L8). The result must be a name no other node has as its ID, else the formula stays, so write `^~("d-" & $date())`, not `^~$date()`.
 
 ## Writing and updating
 
@@ -370,7 +370,7 @@ A query looks like the node lines it matches: `+task`, `#urgent`, `[ ]`, `[[Acme
 	sort:: due
 ```
 
-Views, fields and the rest: [references/queries.md](references/queries.md).
+Views, fields and the rest, and `view:: chat`, which shows a node's children as messages: [references/queries.md](references/queries.md).
 
 ## Gotchas
 
@@ -394,6 +394,7 @@ Things that read fine but mean something else, or that models get wrong. Add to 
 - A CSV file has no settings in the language: its label column and delimiter are options a tool gives (V16). To make a column the labels for every tool, name it `_label`. (0.10)
 - A pinned `command::` and an `editor › shortcut` key name a command by its name (`toggle-search`), not its palette label (`Show search`). (0.10)
 - A type's custom states go under `custom states::`, a field line per state with `marker::` and `base::` under it, as in the `Task` type above. The old `state:: review [r] > in-progress | shipped > done` on a type, and a `state::` field with states under it, are read for one more version only, with the warning M27.3. (after 0.10)
+- `"key:: value" ^x1` is a label with the quotes in it: only a line that is all one quoted string loses them. Give a node with a quoted label its ID on a field line, `_id:: x1`. (after 0.10)
 
 ## Before you finish
 
