@@ -26,3 +26,5 @@ jobs:
           node scripts/check-plugin-versions.mjs "$base"
       - name: The ord skill matches its pinned Ord LLM guide
         run: node scripts/sync-ord-guide.mjs --check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
