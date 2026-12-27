@@ -10,7 +10,7 @@
 // SKILL.md is scripts/ord-skill/frontmatter.md, then LLM_guide/brief.md, then
 // LLM_guide/GUIDE.md, then scripts/ord-skill/tools.md. references/ is
 // LLM_guide/references/ as is. Links to the specs (../X.md) become GitHub
-// links at the locked commit.
+// links at the locked commit, and links to the guide (../GUIDE.md) go to SKILL.md.
 
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -18,7 +18,7 @@ import { join } from "node:path";
 const SKILL = "plugins/routine/skills/ord";
 const LOCAL = "scripts/ord-skill";
 const LOCK = join(LOCAL, "guide.lock");
-const FILES = ["brief.md", "GUIDE.md", "references/formulas.md", "references/queries.md", "references/csv.md", "references/diagnostics.md", "references/recipes.md"];
+const FILES = ["brief.md", "GUIDE.md", "references/formulas.md", "references/queries.md", "references/csv.md", "references/definitions.md", "references/diagnostics.md", "references/recipes.md"];
 
 const args = process.argv.slice(2);
 const check = args.includes("--check");
@@ -79,7 +79,7 @@ const want = {
     "\n" +
     readFileSync(join(LOCAL, "tools.md"), "utf8"),
 };
-for (const f of FILES.slice(2)) want[f] = specLinks(guide[f], lock.repo, lock.commit, 2);
+for (const f of FILES.slice(2)) want[f] = specLinks(guide[f], lock.repo, lock.commit, 2).replaceAll("](../GUIDE.md)", "](../SKILL.md)");
 
 if (check) {
   const have = readLock();
