@@ -32,7 +32,9 @@ A query looks like the node lines it matches.
 | `@Acme Corp` | the node itself; in `$query(text, under)`, when it or one of its mirrors is under `under` (M65) |
 | `[key:: value]` | with a `key` value equal to the text, ignoring case: `[client:: acme]`, `[due:: 2026-10-10]`. A calculated or computed field's value counts: `[total:: 2050]`. Compare with a formula: `=(total > 1000)` |
 | `=(expr)` | where the JSONata formula is true for the node |
-| `word`, `"two words"` | whose label contains it, ignoring case |
+| `word`, `"two words"` | whose label contains it, ignoring case, or else its ID, a type, a tag, or a field's key or value. A label with a template also by its result: `"Goal 2"` finds `<<Goal {n}>>` with `n:: 2` |
+| `jour*`, `*notes` | with one of those texts matching whole, `*` standing for any characters |
+| `^word`, `^journal*` | by its ID only |
 
 - **Combining.** A space means and, `|` or, parentheses group, and `!` negates a term or group: `+task (#red | #blue) ![x] ![[Erik]]`.
 - **Mirrors.** A query matches a node in its own place, never a mirror, so a node mirrored in three places is one result.
@@ -50,7 +52,7 @@ View settings (Semantics M64); how they look is up to the editor:
 | `view` | `table`, `list`, `columns` (the groups side by side) or `calendar`; not `board`, which is only for other nodes |
 | `fields` | one child field line per field shown (below) |
 | `sort` | conditions separated by `;`, each `field <asc|desc> <number|num|text|date>`, asc and text by default, text comparing digits as numbers (`30` before `120`): `sort:: flow; due desc date` |
-| `group` | a field to group by: `group:: project` |
+| `group` | a field to group by: `group:: project`, or `_state`, `_tags` or `_types`. A result with several values is in the group of each |
 | `footer` | `=expr` over the results, with their nodes as `$`: `=($sum(hours))`. Shown with each group or column |
 
 `sort` and `group` may also go under the `view::` line, as on a board of a node (M100). The search's own `sort::` or `group::` line comes first, so write each in one place only. `fields` and `footer` always go on the search's own lines:
@@ -84,6 +86,8 @@ View settings (Semantics M64); how they look is up to the editor:
 ## Views of other nodes (M100 to M103)
 
 `view:: list`, `board` (cards in columns), `columns` (the nodes themselves in columns) or `chat` on a node that is no search, or as a root field of a file, shows its children that way; settings go under the `view::` line. An unknown value is ignored. `board` and `chat` are no views of a search.
+
+On a `list` or a board, the child nodes are the groups and their child nodes the cards; with `group:: status` under `view::`, the child nodes are the cards, grouped by that field. A `list` with an empty `group::` shows the child nodes with no groups.
 
 What the cards of a board show is set under `view::` too, each with a field's key or `=expr`:
 
@@ -140,7 +144,7 @@ Launch chat
 ## Writing searches well
 
 - Put the search where the user will look for it: a project node, the workspace file, or today's date node for a quick `?`.
-- Prefer types, tags and states over words; words only search labels.
+- Prefer types, tags and states over words; a word also matches IDs, types, tags, and field keys and values, so it finds more than you may mean.
 - Use `![x]` for "not done": it also covers custom states based on done.
 - When a filter repeats, make it a calculated field on the type (`late:: =(…)`) and query `=(late)`.
 - Don't write results, counts or dates computed from the query into the file.
