@@ -18,7 +18,7 @@ import { join } from "node:path";
 const SKILL = "plugins/routine/skills/ord";
 const LOCAL = "scripts/ord-skill";
 const LOCK = join(LOCAL, "guide.lock");
-const FILES = ["brief.md", "GUIDE.md", "references/formulas.md", "references/queries.md", "references/csv.md", "references/diagnostics.md", "references/recipes.md"];
+const FILES = ["brief.md", "GUIDE.md", "references/formulas.md", "references/queries.md", "references/csv.md", "references/definitions.md", "references/diagnostics.md", "references/recipes.md"];
 
 const args = process.argv.slice(2);
 const check = args.includes("--check");

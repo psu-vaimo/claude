@@ -53,6 +53,16 @@ View settings (Semantics M64); how they look is up to the editor:
 | `group` | a field to group by: `group:: project` |
 | `footer` | `=expr` over the results, with their nodes as `$`: `=($sum(hours))`. Shown with each group, or board column |
 
+`sort` and `group` may also go under the `view::` line, as on a board of a node (M100). The search's own `sort::` or `group::` line comes first, so write each in one place only. `fields` and `footer` always go on the search's own lines:
+
+```
+? +task ![x]
+	view:: board
+		group:: project
+		sort:: due
+	footer:: =($sum(hours))
+```
+
 ### Fields
 
 ```
@@ -81,21 +91,24 @@ In a chat, each child node is a message, in file order, with no fields needed:
 Launch chat
 	view:: chat
 	Is the draft ready? ^m0p6rx
-		user:: Pontus
-		me:: true
-		sent:: 2026-12-25T18:29:54.061Z
+		user:: me
+		sent:: 2026-12-25 18:29:54
 	Yes, with two open questions ^chat-h3k9wd
 		user:: AI
-		sent:: 2026-12-25T18:31:46.000Z
+		sent:: 2026-12-25 18:31:46
 		reply to:: [[Is the draft ready?^m0p6rx]]
-		reactions:: ✅; 👍🏼
+		reactions::
+			✅:: me; Anna
+			👍🏼:: Anna
 		The price
 		The date
 ```
 
-- To add a message, write a node last, with `user::`, `sent::` and an ID (`chat-` and six random letters and digits). Only the person whose chat it is has `me:: true`; never write it on your own messages.
+- To add a message, write a node last, with `user::` and `sent::` (local date and time, as `2026-12-25 18:40:02`), and no ID. `user:: me` is only the person whose chat it is; never write it on your own messages. Older files have `me:: true` for it. When the message's type calculates one of these (M87), don't write it: the calculated value counts. A formula written for one, `user:: =(owner)`, counts by its result.
+- To reply, add `reply to:: [[Name^id]]` after `sent::`. If the message you answer has no ID, give it one: `chat-` and six random letters and digits. Leave an ID it has.
+- To react, add your name last in the emoji's field under `reactions::`, once per emoji: `✅:: me; AI`. Add the fields that are missing. Older files have a plain list with no names, `reactions:: ✅; 👍🏼`, which is still read; leave it, and add the field under it.
 - The label is the message's first line; more lines are child nodes.
-- Text with `::` in a message is quoted, and its ID is then on a field line, since `"key:: value" ^x1` keeps its quotes: `"key:: value"` with `_id:: chat-gk46gt` under it. A message that is only `?` is `\? ^chat-gk46gt`.
+- Text with `::` in a message is quoted, and an ID it is given goes on a field line, since `"key:: value" ^x1` keeps its quotes: `"key:: value"` with `_id:: chat-gk46gt` under it. So does one for a message that is only `?`, since `? ^x1` is a search.
 
 ## Writing searches well
 
