@@ -2,7 +2,7 @@
 
 Rules: Semantics M10, M11, M17 to M19, M26 to M31, M36 to M59, M66, M87, M97 and M98.
 
-Everything a definition can hold, as lists to look things up in. How to use them is in [the guide](../GUIDE.md).
+Everything a definition can hold, as lists to look things up in. How to use them is in [the guide](../SKILL.md).
 
 A definition is a node with a system type, in any file of the workspace, with its settings as field lines under it. The system types are `+_type`, `+_tag`, `+_field`, `+_formula` and `+_setting` (M53). On any other node, `name::`, `color::` and the rest are ordinary fields. A formula on a setting is the error `M39`, except where a table below gives one.
 
