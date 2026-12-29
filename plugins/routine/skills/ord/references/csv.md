@@ -1,6 +1,6 @@
 # CSV files in an Ord workspace
 
-Rules: [CSV mapping](https://github.com/ordlang/ord/blob/e3ac0c5d6d0f0a5eab0afbeb71b5f115000367f8/CSV_mapping.md) (V1 to V24), Semantics M14 to M16.
+Rules: [CSV mapping](https://github.com/ordlang/ord/blob/413083a460f92cd74337c599674ff8259a4a97db/CSV_mapping.md) (V1 to V24), Semantics M14 to M16.
 
 Inside a workspace, every `.csv` and `.tsv` file is part of the graph: each row after the header is a node, and each column a field. Use CSV for many rows of the same shape (time logs, line items, contacts); use text files for prose and deep nesting.
 
@@ -28,7 +28,7 @@ l1,timelog,Design work,i42,2026-10-20,3.5,
 - **New columns** go at the end of the header, with an empty cell in every existing row.
 - **Several values** in one cell are joined with `; `. A one-item list is `a;`.
 - **IDs are lazy.** A row needs an `_id` only when something refers to it or rows are under it.
-- **Quoting.** Quote a cell in `"…"` (doubling inner quotes) when it holds the delimiter, `"` or a line break. Write an item that holds `;` in Ord's `"` quotes, which CSV doubles: `"""x; y"""`.
+- **Quoting.** Quote a cell in `"…"` (doubling inner quotes) when it holds the delimiter, `"` or a line break. Write an item that holds `;` in Ord's `"` quotes, which CSV doubles: `"""x; y"""`. A value over several lines has real line breaks inside the CSV quotes, never `\n`, and needs no Ord quotes.
 - **Computed fields** are never columns.
 - **Delete means archive** when the user means "remove from views": add `archived` to the row's `_tags` cell.
 
